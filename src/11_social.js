@@ -19,8 +19,8 @@ function soTrack(force){const g=typeof mpLive=="function"&&mpLive()?1:0;if(!SO.p
 setInterval(()=>soTrack(false),3000);
 async function soProfiles(){const ids=Object.keys(SO.people).filter(id=>/^[0-9a-f-]{36}$/i.test(id)&&!SO.prof[id]);
  if(ids.length){clearTimeout(SO.pT);await new Promise(r=>SO.pT=setTimeout(r,250));
-  const{data}=await ON.sb.from("profiles").select("id,username,avatar,country,kind,role,player_stats(rating)").in("id",ids.slice(0,200));
-  (data||[]).forEach(p=>{const s=Array.isArray(p.player_stats)?p.player_stats[0]:p.player_stats;SO.prof[p.id]={n:p.username,av:p.avatar,fl:p.country,k:p.kind,ro:p.role,r:s?s.rating:null}})}
+  const{data}=await profQ("id,username,avatar,country,kind,player_stats(rating)",q=>q.in("id",ids.slice(0,200)));
+  (data||[]).forEach(p=>{const s=Array.isArray(p.player_stats)?p.player_stats[0]:p.player_stats;SO.prof[p.id]={n:p.username,av:p.avatar,im:profImg(p),fl:p.country,k:p.kind,ro:p.role,r:s?s.rating:null}})}
  soBtn();if(SO.open)soPeopleRender();if(vw=="chat")chatSide()}
 function soOnline(){return Object.keys(SO.people).filter(id=>SO.prof[id]).map(id=>Object.assign({id,g:(SO.people[id][0]||{}).g},SO.prof[id]))
  .sort((a,b)=>(a.id==ON.user.id?-1:b.id==ON.user.id?1:0)||(a.k=="guest")-(b.k=="guest")||(b.r||0)-(a.r||0))}
@@ -28,7 +28,7 @@ function soBtn(){const b=soEl("onlc"),c=soEl("chatbtn");if(!b)return;if(!ON.user
  b.innerHTML='<i class="sodot"></i><b>'+n+'</b><span class="sol">online</span>';b.title=n+" player"+(n==1?"":"s")+" online";
  if(c){c.hidden=false;c.classList.toggle("on",!!SO.chOpen);c.innerHTML='<span class="chi">💬</span><span class="sol">Chat</span>'+(SO.unread?'<em class="sounr">'+(SO.unread>9?"9+":SO.unread)+"</em>":"");
   c.title=SO.unread?SO.unread+" new message"+(SO.unread==1?"":"s")+" in the live chat":"Live chat"}}
-function soPeopleListHTML(L){return'<div class="soppl">'+(L.length?L.map(p=>'<div class="sop">'+avHTML(p.av)+'<div class="sopn"><span><button class="lnk hop" data-pu="'+p.id+'">'+esc(p.n)+"</button>"+roleBadge(p.ro)+(p.id==ON.user.id?' <span class="mu">(you)</span>':"")+(p.fl?" "+flagHTML(p.fl):"")+'</span><small>'+(p.k=="guest"?"Guest":p.r!=null?"Rating "+p.r:"")+"</small></div>"+
+function soPeopleListHTML(L){return'<div class="soppl">'+(L.length?L.map(p=>'<div class="sop">'+avHTML(p.id==ON.user.id?P.av:p.av,p.id==ON.user.id?P.img:p.im)+'<div class="sopn"><span><button class="lnk hop" data-pu="'+p.id+'">'+esc(p.n)+"</button>"+roleBadge(p.ro)+(p.id==ON.user.id?' <span class="mu">(you)</span>':"")+(p.fl?" "+flagHTML(p.fl):"")+'</span><small>'+(p.k=="guest"?"Guest":p.r!=null?"Rating "+p.r:"")+"</small></div>"+
   '<span class="sost'+(p.g?" ig":"")+'">'+(p.g?"♟ In a game":"● Online")+"</span>"+(SO.muted.includes(p.id)&&p.id!=ON.user.id?'<button class="sbtn" data-unmute="'+p.id+'" title="Show their chat messages again">Unmute</button>':"")+"</div>").join(""):'<p class="mu" style="padding:0 6px">Nobody else is online right now.</p>')+"</div>"}
 function soPeopleRender(){const L=soOnline();
  soEl("sopeople").innerHTML='<div class="sohd">'+L.length+" player"+(L.length==1?"":"s")+" online now</div>"+soPeopleListHTML(L)+

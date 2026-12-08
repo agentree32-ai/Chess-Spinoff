@@ -139,11 +139,11 @@ function ratingLine(){const r=myRating(),n=ON.stats?ON.stats.games:0;
  return'<span class="mu">Unrated · log in and play online to get a rating</span>'}
 
 /* ---------- profile sync (server profile ↔ local display profile) ---------- */
-function onPushProfile(){if(!ON.user||!ON.profile)return;const u={avatar:P.av||"🙂",country:P.flag||""};
+function onPushProfile(){if(!ON.user||!ON.profile)return;const u={avatar:P.av||"🙂",country:P.flag||""};if(PCOLS_X)u.avatar_img=P.img||null;
  ON.sb.from("profiles").update(u).eq("id",ON.user.id).then(({error})=>{if(error)console.warn("MateIQ profile update:",error.message);else Object.assign(ON.profile,u)})}
 function auSyncProfile(){const p=ON.profile;if(!p||AU.synced==p.id)return;AU.synced=p.id;P.name=p.username;
- const dbDefault=(p.avatar||"🙂")=="🙂"&&!p.country;
- if(dbDefault&&((P.av&&P.av!="🙂")||P.flag))onPushProfile();else{P.av=p.avatar||"🙂";P.flag=p.country||""}psave()}
+ const dbDefault=(p.avatar||"🙂")=="🙂"&&!p.country&&!profImg(p);
+ if(dbDefault&&((P.av&&P.av!="🙂")||P.flag||P.img))onPushProfile();else{P.av=p.avatar||"🙂";P.flag=p.country||"";if(PCOLS_X)P.img=profImg(p)}psave()}
 function auRefreshUI(){acctRender();if(typeof render=="function")try{render()}catch(e){}if(typeof vw!="undefined"&&vw=="home"&&typeof buildHome=="function")buildHome();if(!auEl("set").hidden&&typeof buildSet=="function")buildSet()}
 
 onWatch(ev=>{

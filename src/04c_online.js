@@ -9,8 +9,14 @@ function onWatch(f){ON.subs.push(f);if(ON.ready)f("READY")}
 function onEmit(ev){ON.subs.forEach(f=>{try{f(ev)}catch(e){console.error(e)}})}
 function onIsGuest(){return !!(ON.user&&(ON.user.is_anonymous||(ON.profile&&ON.profile.kind=="guest")))}
 function onName(){return ON.profile?ON.profile.username:""}
+/* Profile columns added by later migrations (role: 0009, avatar_img: 0010). If the database doesn't
+   have them yet, queries are retried without them so the site keeps working. */
+let PCOLS_X=",role,avatar_img";
+async function profQ(base,fn){let r=await fn(ON.sb.from("profiles").select(base+PCOLS_X));
+ if(r.error&&PCOLS_X&&/column|42703|schema cache/i.test((r.error.message||"")+(r.error.code||""))){PCOLS_X="";r=await fn(ON.sb.from("profiles").select(base))}return r}
+const profImg=p=>p&&typeof p.avatar_img=="string"&&/^data:image\//.test(p.avatar_img)?p.avatar_img:"";
 async function onLoadProfile(){if(!ON.user){ON.profile=ON.stats=null;return}
- const{data,error}=await ON.sb.from("profiles").select("id,username,kind,avatar,country,bio,role,chat_muted_until,created_at,last_seen,player_stats(games,wins,losses,draws,rating,win_rate)").eq("id",ON.user.id).maybeSingle();
+ const{data,error}=await profQ("id,username,kind,avatar,country,bio,created_at,last_seen,player_stats(games,wins,losses,draws,rating,win_rate)",q=>q.eq("id",ON.user.id).maybeSingle());
  if(error){ON.err=error.message;console.warn("MateIQ profile:",error.message);return}
  ON.err="";ON.profile=data;ON.stats=data?(Array.isArray(data.player_stats)?data.player_stats[0]:data.player_stats)||null:null}
 async function onAuthChanged(ev,session){ON.user=session?session.user:null;await onLoadProfile();ON.ready=true;onEmit(ev)}

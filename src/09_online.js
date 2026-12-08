@@ -50,8 +50,8 @@ function mpSet(g,sn){if(!g)return;if(sn)MP.skew=Date.parse(sn)-Date.now();const 
  if(g.rematch_id&&!o.rematch_id){toast("↻ Rematch starting…");mpOpenGame(g.rematch_id);return}
  mpRender();if(MP.pmq.length&&mpCanMove())setTimeout(mpRunPre,40)}
 async function mpPeople(g){const ids=[g.white_id,g.black_id,g.creator_id].filter(Boolean);if(!ids.length)return;
- const{data}=await ON.sb.from("profiles").select("id,username,avatar,country,kind,role,player_stats(rating)").in("id",ids);
- (data||[]).forEach(p=>{const s=Array.isArray(p.player_stats)?p.player_stats[0]:p.player_stats;MP.ppl[p.id]={n:p.username,av:p.avatar,fl:p.country,k:p.kind,ro:p.role,r:s?s.rating:null}});mpRender()}
+ const{data}=await profQ("id,username,avatar,country,kind,player_stats(rating)",q=>q.in("id",ids));
+ (data||[]).forEach(p=>{const s=Array.isArray(p.player_stats)?p.player_stats[0]:p.player_stats;MP.ppl[p.id]={n:p.username,av:p.avatar,im:profImg(p),fl:p.country,k:p.kind,ro:p.role,r:s?s.rating:null}});mpRender()}
 async function mpOpenGame(id){try{const d=await mpCall("sync",{game_id:id});if(d&&d.game&&(!MP.g||MP.g.id!=d.game.id))mpSet(d.game,d.server_now)}catch(e){toast(e.message)}}
 function mpLeave(){mpUnsub();MP.g=null;MP.pmq=[];MP.psel=null;MP.pend=null;MP.vp=null;if(vw=="online")mpRender();mpLoadList()}
 
@@ -161,7 +161,7 @@ function mpBar(c,X){const g=MP.g,id=g&&(c=="w"?g.white_id:g.black_id),p=id&&MP.p
  const name=nm||(g&&g.status=="waiting"?"Waiting for opponent…":c=="w"?"White":"Black");
  const tag=p?(p.k=="guest"?'<span class="rt">Guest</span>':p.r!=null?'<span class="rt">('+p.r+")</span>":""):"";
  const dot=g&&g.status=="active"&&!me&&MP.opOn!=null?'<i class="mpdot'+(MP.opOn?" on":"")+'" title="'+(MP.opOn?"Connected":"Disconnected")+'"></i>':"";
- return avHTML(p?p.av:(nm?"🙂":"⌛"))+'<div class="pi"><div class="pn"><b>'+esc(name)+"</b>"+roleBadge(p&&p.ro)+(me?' <span class="mu">(you)</span>':"")+tag+(p&&p.fl?flagHTML(p.fl):"")+dot+"</div>"+(g&&X&&g.status!="waiting"?'<div class="cp">'+capHTML(X,c,g.start_fen||SFEN)+"</div>":"")+"</div>"+(g&&g.time_base?'<span class="clk" id="mpclk'+c+'"></span>':"")}
+ return avHTML(me?P.av:p?p.av:(nm?"🙂":"⌛"),me?P.img:p&&p.im)+'<div class="pi"><div class="pn"><b>'+esc(name)+"</b>"+roleBadge(p&&p.ro)+(me?' <span class="mu">(you)</span>':"")+tag+(p&&p.fl?flagHTML(p.fl):"")+dot+"</div>"+(g&&X&&g.status!="waiting"?'<div class="cp">'+capHTML(X,c,g.start_fen||SFEN)+"</div>":"")+"</div>"+(g&&g.time_base?'<span class="clk" id="mpclk'+c+'"></span>':"")}
 /* Only touch the DOM when the markup really changed: rebuilding the side panel on every
    update reset the move list's scroll position and made it jump after each move. */
 function mpPut(el,h){if(!el||el._mpH===h&&el.innerHTML!=="")return false;el._mpH=h;el.innerHTML=h;return true}

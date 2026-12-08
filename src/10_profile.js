@@ -33,7 +33,7 @@ async function histTrend(){if(!ON.user)return;const u=ON.user.id;
  const{data}=await ON.sb.from("games").select("ended_at,white_id,white_rating,white_delta,black_rating,black_delta").eq("status","finished").eq("rated",true).or("white_id.eq."+u+",black_id.eq."+u).order("ended_at",{ascending:false}).limit(40);
  const d=(data||[]).reverse();HIST.trend=d.length?[d[0].white_id==u?d[0].white_rating:d[0].black_rating].concat(d.map(g=>g.white_id==u?g.white_rating+g.white_delta:g.black_rating+g.black_delta)):[];profRender()}
 async function profLoad(uid){HIST.p=null;HIST.err="";profRender();
- const{data,error}=await ON.sb.from("profiles").select("id,username,kind,avatar,country,bio,role,chat_muted_until,created_at,last_seen,player_stats(games,wins,losses,draws,rating,win_rate)").eq("id",uid).maybeSingle();
+ const{data,error}=await profQ("id,username,kind,avatar,country,bio,created_at,last_seen,player_stats(games,wins,losses,draws,rating,win_rate)",q=>q.eq("id",uid).maybeSingle());
  if(error||!data){HIST.err=error?error.message:"This player doesn’t exist anymore. Guest accounts are removed after a week without play.";return profRender()}
  const s=Array.isArray(data.player_stats)?data.player_stats[0]:data.player_stats;HIST.p=Object.assign({},data,{s:s||{games:0,wins:0,losses:0,draws:0,rating:1200,win_rate:0}});profRender()}
 
@@ -56,7 +56,7 @@ function profRender(){if(vw!="profile")return;const el=hEl("prof");
  const p=HIST.p,own=HIST.uid==ON.user.id;
  if(!p){el.innerHTML='<div class="pfw"><section class="olc">'+(HIST.err?'<p>'+esc(HIST.err)+'</p><button class="btn btn2" data-v="home">Back home</button>':'<div class="mpspin"></div>')+"</section></div>";return}
  const s=p.s,on=Date.now()-Date.parse(p.last_seen)<180000,guest=p.kind=="guest",n=s.games||0,pct=v=>n?Math.round(100*v/n):0;
- const head='<section class="olc pfh"><div class="pfav">'+avHTML(own?P.av:p.avatar,own?P.img:"")+'</div><div class="pfid"><h1>'+esc(p.username)+(p.country?" "+flagHTML(p.country):"")+roleBadge(p.role)+'</h1><div class="pfmeta">'+
+ const head='<section class="olc pfh"><div class="pfav">'+avHTML(own?P.av:p.avatar,own?P.img:profImg(p))+'</div><div class="pfid"><h1>'+esc(p.username)+(p.country?" "+flagHTML(p.country):"")+roleBadge(p.role)+'</h1><div class="pfmeta">'+
   (guest?'<span class="agb">Guest</span>':'<span class="pfk">'+(p.kind=="username"?"Username account":"Member")+"</span>")+'<span class="pfon'+(on?" on":"")+'">'+(on?"● Online now":"Last seen "+histAgo(p.last_seen))+'</span><span class="mu">Joined '+new Date(p.created_at).toLocaleDateString(undefined,{month:"long",year:"numeric"})+"</span></div>"+
   (own&&HIST.bioEdit?'<div class="pfbio"><textarea id="pfbio" maxlength="200" rows="3" placeholder="A few words about you and your chess (max 200 characters)">'+esc(p.bio||"")+'</textarea><div class="olbtns"><button class="sbtn" data-pa="biosave">Save</button><button class="sbtn" data-pa="biocancel">Cancel</button></div></div>':
    (p.bio?'<p class="pfbt">'+esc(p.bio)+"</p>":own?'<p class="pfbt mu">No bio yet.</p>':""))+

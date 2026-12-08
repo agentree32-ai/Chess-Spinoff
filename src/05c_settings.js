@@ -36,7 +36,7 @@ $("setb").onclick=e=>{const t=e.target;
   if(ac){openSet(false);return ac()}}
  if(t.id=="rst"){const keep={pzp:CF.pzp};CF={...DEF,...keep};setChanged();return buildSet()}
  if(t.id=="sndt"){["move","capture","check","castle"].forEach((ev,i)=>setTimeout(()=>sfx(ev),i*380));return}
- if(t.id=="pfx"){P.img="";psave();render();return buildSet()}
+ if(t.id=="pfx"){P.img="";psave();onPushProfile();render();return buildSet()}
  const av=t.closest("[data-av]");if(av){P.av=av.dataset.av;P.img="";psave();onPushProfile();render();acctRender();return buildSet()}
  const pf=t.closest("[data-pf]");if(pf){P.flags=+pf.dataset.pf;psave();render();if(typeof buildSetup=="function")buildSetup();return buildSet()}
  const th=t.closest("[data-thm]");if(th){Object.assign(CF,THM[+th.dataset.thm][1]);setChanged();return buildSet()}
@@ -51,6 +51,6 @@ $("setb").onchange=e=>{const i=e.target.id;
   if(f&&i=="msall"){const m=$("msmsg");if(m)m.textContent="Splitting…";msSplit(f).then(r=>{if(!msSave()){toast("Browser storage is full — try a shorter file");MS=lsGet("msnd",{});return buildSet()}CF.ms=1;save();buildSet();toast("Found "+r.found+" sound"+(r.found==1?"":"s")+" · assigned "+r.n+(r.found>MSE.length?" (extra ones ignored)":""))}).catch(()=>{const m=$("msmsg");if(m)m.textContent="Couldn\u2019t read that file. Try MP3, WAV or OGG."});return}}
  if(i=="vol")sfx("move");
  if(i=="pfc"){P.flag=e.target.value;psave();onPushProfile();render();return}
- if(i=="pfu"){const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=96;const x=c.getContext("2d"),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);P.img=c.toDataURL("image/jpeg",.85);psave();render();buildSet()};im.src=rd.result};rd.readAsDataURL(f)}};
+ if(i=="pfu"){const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=96;const x=c.getContext("2d"),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);P.img=c.toDataURL("image/jpeg",.85);psave();onPushProfile();render();buildSet()};im.src=rd.result};rd.readAsDataURL(f)}};
 $("gear").onclick=$("gear2").onclick=()=>openSet($("set").hidden);$("sx").onclick=()=>openSet(false);
 addEventListener("keydown",e=>{if(e.key=="Escape"){openSet(false);const k=$("keys");if(k)k.remove()}});
