@@ -28,6 +28,7 @@ function playRootHTML(){
  return'<div class="plh"><h1>Play</h1><p class="sub">Choose how you want to play — the settings come on the next screen.</p></div><div class="plg">'+
   card("solo","🤖","Solo play","Play against one of eleven bots, from beginner Martin to full-strength Stockfish.",["Pick the difficulty, colour and time control","Standard, opening, custom or Chess960 start","Optional horror creature: none, random or your pick"],bot?"● Game in progress":"")+
   card("online","🌐","Online play","Play a real person in real time. Every move is checked by the server.",["Create a private room and share the code","Join a friend’s room with their code","Clocks, draw offers and rematches"],live?"● Your game is live":wait?"● Waiting for your opponent":"")+
+  card("watch","👀","Watch live games","Follow other players’ online games as they happen, move by move.",["See every live game except your own","Clocks, captured pieces and piece counts","Step back through the moves at any time"],"")+
   card("special","✨","Special game modes","Chess with unusual rules — variants, challenges and new ways to win.",["Chess960 — ready to play","King of the Hill, Crazyhouse, Fog of War…","Four-player chess (coming soon)"],"")+
   "</div>"}
 function playSpecialHTML(){
@@ -41,6 +42,7 @@ $("playv").addEventListener("click",e=>{const b=e.target.closest("[data-pl],[dat
  const k=b.dataset.pl;
  if(k=="solo")return show("bots");
  if(k=="online")return show("online");
+ if(k=="watch")return show("watch");
  if(k=="special"||k=="root"){PL.step=k;playRender();return scrollTo(0,0)}
  const m=b.dataset.plm;
  if(m=="960"){GS.sp="960";SETOPEN=true;gsave();if(typeof inProgress=="function"&&inProgress()){toast("Finish or resign your current bot game first — Chess960 is selected for the next one");}show("bots")}});

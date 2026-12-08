@@ -1,10 +1,10 @@
 /* ===================== NAVIGATION, HOME, DAILY CHALLENGES ===================== */
-const LEARN=["tactics","openings","endgames"];const VIEWS={learn:"learn",home:"home",play:"playv",bots:"app",online:"onl",profile:"prof",chat:"chatv",puzzles:"pz",archive:"arc",analysis:"ana",openings:"opx",tactics:"tac",endgames:"egt"};
+const LEARN=["tactics","openings","endgames"];const VIEWS={learn:"learn",home:"home",play:"playv",watch:"watchv",bots:"app",online:"onl",profile:"prof",chat:"chatv",puzzles:"pz",archive:"arc",analysis:"ana",openings:"opx",tactics:"tac",endgames:"egt"};
 function show(v){const prev=vw;vw=v;Object.entries(VIEWS).forEach(([k,id])=>{const el=$(id);if(el)el.hidden=k!=v});
  if(v!="puzzles")zStop();if(prev=="analysis"&&v!="analysis")ecancel("ana");if(prev=="openings"&&v!="openings")ecancel("opx");
- document.querySelectorAll("#top nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v||(b.dataset.v=="learn"&&LEARN.includes(v))||(b.dataset.v=="play"&&["bots","online"].includes(v))));if(v=="learn")learnOpen();
+ document.querySelectorAll("#top nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v||(b.dataset.v=="learn"&&LEARN.includes(v))||(b.dataset.v=="play"&&["bots","online","watch"].includes(v))));if(v=="learn")learnOpen();
  {const ob=document.querySelector("#top nav .on");if(ob&&ob.scrollIntoView)ob.scrollIntoView({block:"nearest",inline:"nearest"})}
- if(v=="home")buildHome();if(v=="play"&&typeof playOpen=="function")playOpen();if(v=="archive")arcOpen();if(v=="puzzles")zOpen();
+ if(v=="home")buildHome();if(v=="play"&&typeof playOpen=="function")playOpen();if(v=="watch"&&typeof watchOpen=="function")watchOpen();if(v=="archive")arcOpen();if(v=="puzzles")zOpen();
  if(v=="bots"){if(!engStarted){engStarted=true;initEngine()}buildSetup();if(prev!="bots"&&inProgress())setTimeout(()=>askGame(false),120);render()}
  if(v=="online"&&typeof mpOpen=="function")mpOpen();if(v=="profile"&&typeof profOpenView=="function")profOpenView();if(v=="chat"&&typeof chatOpen=="function")chatOpen();
  if(v=="analysis")anaOpen();if(v=="openings")opxOpen();if(v=="tactics")tacOpen();if(v=="endgames")egtOpen();scrollTo(0,0)}
