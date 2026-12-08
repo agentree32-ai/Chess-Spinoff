@@ -143,7 +143,7 @@ async function mpLoadList(){if(!ON.user||!ON.sb)return;const u=ON.user.id;
  MP.list=data||[];if(vw=="online"&&!MP.g)mpRender();mpNavDot();
  // resume automatically: keep listening to a running game so clocks and claims stay correct
  if(!MP.g){const a=MP.list.find(x=>x.status=="active")||MP.list.find(x=>x.status=="waiting"&&x.creator_id==u);if(a)mpOpenGame(a.id)}}
-function mpNavDot(){const b=document.querySelector('#top nav [data-v="online"]');if(b)b.classList.toggle("live",mpLive()||(MP.g&&MP.g.status=="waiting"))}
+function mpNavDot(){const b=document.querySelector('#top nav [data-v="play"]');if(b)b.classList.toggle("live",mpLive()||(MP.g&&MP.g.status=="waiting"))}
 
 /* ---------- rendering ---------- */
 function mpOpen(){if(!MP.inited){MP.inited=true;attachBoard(mpEl("onb"),{click:mpClick,draw:MP.dr,redraw:()=>mpRender(),
@@ -198,6 +198,7 @@ function mpGameHTML(){const g=MP.g,c=mpColor(),oc=c=="w"?"b":"w",act=g.status=="
  let s='<div class="sec mpst'+(act&&my&&!MP.pend?" my":"")+'"><b>'+esc(st)+"</b>"+(!act?mpDeltaHTML(g):"")+(act&&MP.opOn===false?'<small class="mu" style="display:block">● Opponent disconnected — waiting for them to reconnect</small>':"")+'<div id="mpclaim">'+mpClaimHTML()+"</div></div>";
  if(act&&g.draw_offer==oc)s+='<div class="sec mpoff"><b>½ Your opponent offers a draw</b><div class="ctl wrap" style="padding:8px 0 0"><button data-m="dyes">✔ Accept</button><button data-m="dno">✕ Decline</button></div></div>';
  if(act&&g.draw_offer==c)s+='<div class="sec mpoff"><small>Draw offered — waiting for your opponent’s answer.</small></div>';
+ s+='<div class="sec">'+pieceCountHTML(new Chess(mpDispFen()),MP.flip?"w":"b")+"</div>";
  s+='<div id="mpmv" class="mv mpmv">'+(g.sans.length?mlist(g.sans.map(x=>({san:x})),g.start_fen,MP.vp==null?g.sans.length:MP.vp,"data-mp"):'<small class="mu" style="padding:12px;display:block">'+(c=="w"?"You have White — make the first move.":"Your opponent has White and moves first.")+"</small>")+"</div>";
  s+='<div class="ctl"><button data-mn="s" title="First move">⏮</button><button data-mn="-" title="Previous move">◀</button><button data-mn="+" title="Next move">▶</button><button data-mn="e" title="Live position">⏭</button><button data-m="flip" title="Flip board">⇅</button></div>';
  if(act&&c)s+='<div class="ctl wrap">'+(g.ply<2?'<button data-m="abort">✕ Abort</button>':'<button data-m="draw"'+(g.draw_offer?" disabled":"")+'>½ Offer draw</button>')+'<button data-m="resign">⚑ Resign</button></div>';

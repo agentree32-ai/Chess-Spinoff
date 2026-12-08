@@ -183,6 +183,13 @@ function capHTML(X,c,sf0){const o=oc(c),cnt=B=>{const s={w:{p:0,n:0,b:0,r:0,q:0}
  "pnbrq".split("").forEach(t=>{let n=t=="p"?Math.max(0,S[o].p-C[o].p-extra):Math.max(0,S[o][t]-C[o][t]);if(!n)return;h+='<span class="cg">';for(let i=0;i<n;i++)h+=pcs(o,t,"sm");h+="</span>"});
  const m=k=>{let s=0;X.board().flat().forEach(p=>{if(p&&p.color==k)s+=VAL[p.type]||0});return s},d=m(c)-m(o);
  return h+(d>0?'<span class="adv">+'+d+"</span>":"")}
+/* Piece counter: how many pieces each side has left, in total and per type (kings included). */
+const PCN={p:"Pawns",n:"Knights",b:"Bishops",r:"Rooks",q:"Queens",k:"King"};
+function pieceCount(X){const n={w:{p:0,n:0,b:0,r:0,q:0,k:0},b:{p:0,n:0,b:0,r:0,q:0,k:0}};X.board().flat().forEach(x=>{if(x)n[x.color][x.type]++});return n}
+function pieceCountHTML(X,first){const n=pieceCount(X),order=first=="b"?["b","w"]:["w","b"];
+ return'<div class="pcnt">'+order.map(c=>{const s=n[c],tot=Object.values(s).reduce((a,b)=>a+b,0);
+  return'<div class="pcr"><div class="pch"><i class="sw" style="background:'+(c=="w"?"#fff":"#403d39")+'"></i><b>'+(c=="w"?"White":"Black")+'</b><span class="pct">'+tot+" piece"+(tot==1?"":"s")+'</span></div><div class="pcl">'+
+   "pnbrqk".split("").map(t=>'<span class="pci'+(s[t]?"":" z")+'" title="'+s[t]+" "+(s[t]==1&&t!="k"?PCN[t].slice(0,-1):PCN[t])+'">'+pcs(c,t,"pcg")+"<b>"+s[t]+"</b></span>").join("")+"</div></div>"}).join("")+"</div>"}
 function fill(p,c,X){const th=busy&&c!=me&&!over&&!GM.imp;
  $(p+"av").innerHTML=avOf(c);const rt=ratingOf(c);
  $(p+"nm").innerHTML="<b>"+esc(nameOf(c))+"</b>"+(rt!==""?'<span class="rt">('+rt+")</span>":"")+flagHTML(flagOf(c))+(th?'<span class="thk"><i></i><i></i><i></i></span>':"");
@@ -209,7 +216,7 @@ function render(){
  if(paused&&!over)h+='<div id="go"><div><h2>⏸ Paused</h2><p>Both clocks are stopped.</p><button class="btn" data-a="resume">Resume</button></div></div>';
  else if(over&&!RV&&!goHide&&ready&&hv==null)h+=gameOverHTML();
  $("bd").innerHTML=h;$("bd").classList.toggle("blind",hide);
- fill("t",oc(bc),X);fill("b",bc,X);bar();clk();doAnim();
+ fill("t",oc(bc),X);fill("b",bc,X);$("pcnt").innerHTML=pieceCountHTML(X,oc(bc));bar();clk();doAnim();
  const H=g.history({verbose:true}),mvb=$("mv");
  if(RV)mvb.innerHTML=mlist(RV.out,RV.fens[0],RV.vr?RV.vr.base:RV.i,"data-p",o=>'<u class="dt2" style="--c:'+CC[o.cls][0]+'">'+CC[o.cls][1]+"</u>")+'<div class="mvpad"></div>';
  else mvb.innerHTML=H.length?mlist(H,g.sfen,hv==null?H.length:hv,"data-h"):'<div class="mvempty">'+(over?"No moves were played.":"Moves will appear here.")+"</div>";

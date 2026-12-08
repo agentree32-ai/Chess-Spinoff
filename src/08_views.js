@@ -1,10 +1,10 @@
 /* ===================== NAVIGATION, HOME, DAILY CHALLENGES ===================== */
-const LEARN=["tactics","openings","endgames"];const VIEWS={learn:"learn",home:"home",bots:"app",online:"onl",profile:"prof",chat:"chatv",puzzles:"pz",archive:"arc",analysis:"ana",openings:"opx",tactics:"tac",endgames:"egt"};
+const LEARN=["tactics","openings","endgames"];const VIEWS={learn:"learn",home:"home",play:"playv",bots:"app",online:"onl",profile:"prof",chat:"chatv",puzzles:"pz",archive:"arc",analysis:"ana",openings:"opx",tactics:"tac",endgames:"egt"};
 function show(v){const prev=vw;vw=v;Object.entries(VIEWS).forEach(([k,id])=>{const el=$(id);if(el)el.hidden=k!=v});
  if(v!="puzzles")zStop();if(prev=="analysis"&&v!="analysis")ecancel("ana");if(prev=="openings"&&v!="openings")ecancel("opx");
- document.querySelectorAll("#top nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v||(b.dataset.v=="learn"&&LEARN.includes(v))));if(v=="learn")learnOpen();
+ document.querySelectorAll("#top nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v||(b.dataset.v=="learn"&&LEARN.includes(v))||(b.dataset.v=="play"&&["bots","online"].includes(v))));if(v=="learn")learnOpen();
  {const ob=document.querySelector("#top nav .on");if(ob&&ob.scrollIntoView)ob.scrollIntoView({block:"nearest",inline:"nearest"})}
- if(v=="home")buildHome();if(v=="archive")arcOpen();if(v=="puzzles")zOpen();
+ if(v=="home")buildHome();if(v=="play"&&typeof playOpen=="function")playOpen();if(v=="archive")arcOpen();if(v=="puzzles")zOpen();
  if(v=="bots"){if(!engStarted){engStarted=true;initEngine()}buildSetup();if(prev!="bots"&&inProgress())setTimeout(()=>askGame(false),120);render()}
  if(v=="online"&&typeof mpOpen=="function")mpOpen();if(v=="profile"&&typeof profOpenView=="function")profOpenView();if(v=="chat"&&typeof chatOpen=="function")chatOpen();
  if(v=="analysis")anaOpen();if(v=="openings")opxOpen();if(v=="tactics")tacOpen();if(v=="endgames")egtOpen();scrollTo(0,0)}
@@ -29,7 +29,7 @@ let DC=lsGet("dch",{date:"",prog:0,done:false,streak:0,last:""});
 function dcToday(){const k=dkey(new Date());if(DC.date!=k){DC={date:k,prog:0,done:false,streak:DC.last==dkey(dayOff(-1))||DC.last==k?DC.streak||0:0,last:DC.last||""};lsSet("dch",DC)}return DCH[(dnum(new Date())*7+3)%DCH.length]}
 function dailyHook(ev,d){const c=dcToday();if(DC.done||c.ev!=ev)return;if(c.ok&&!c.ok(d||{}))return;DC.prog++;
  if(DC.prog>=(c.n||1)){DC.done=true;DC.streak=(DC.last==dkey(dayOff(-1))?DC.streak||0:0)+1;DC.last=DC.date;setTimeout(()=>toast("🎉 Daily challenge complete! "+DC.streak+"-day streak 🔥"),900)}lsSet("dch",DC);if(vw=="home")buildHome()}
-const FT=[{t:"Play Bots",d:"Eleven bots from beginner Martin to super-GM Kaan 🐀 and full-strength Stockfish, each with its own playstyle — win without takebacks to earn 3 crowns.",i:"🤖",v:"bots"},
+const FT=[{t:"Play",d:"Everything in one place: solo games against eleven bots (win without takebacks to earn 3 crowns), real-time online games and special modes like Chess960.",i:"♟",v:"play"},
  {t:"Puzzles",d:"Rated, Daily, Rush, Survival, Battle and Custom — with a running puzzle streak.",i:"🧩",v:"puzzles"},
  {t:"Academy",d:"Learn how chess really works: tactics, openings and endgames — the patterns and plans strong players rely on.",i:"🎓",v:"learn"},
 
