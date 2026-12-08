@@ -93,13 +93,13 @@ Deno.serve(async (req) => {
     return r || null;
   };
   // the player being acted on, with the rank check
-  const target = async (id: unknown, allowSelf = false) => {
+  const target = async (id: unknown, allowSelf = false, anyRank = false) => {
     if (!isId(id)) throw new Stop("Unknown player.");
     const { data: p } = await db.from("profiles").select("id,username,kind,role,avatar,bio").eq("id", id).maybeSingle();
     if (!p) throw new Stop("That player doesn’t exist.", 404);
     const ti = await info(p.id);
     if (p.id === uid && !allowSelf) throw new Stop("You can’t do that to yourself.");
-    if (p.id !== uid && ti.rank >= me.rank) throw new Stop("You can’t act on staff of your rank or higher.", 403);
+    if (p.id !== uid && !anyRank && ti.rank >= me.rank) throw new Stop("You can’t act on staff of your rank or higher.", 403);
     return { ...p, staff: ti };
   };
   const log = async (act: string, o: Record<string, any> = {}) => {
@@ -235,23 +235,33 @@ Deno.serve(async (req) => {
     // ======================= players =======================
     if (action === "user.edit") {
       need("users.edit");
-      const t = await target(body.id), reason = reasonOf(), patch: Record<string, unknown> = {};
+      // the owner may rename anyone, themselves included; other staff only players below their rank
+      const owner = !!me.owner, t = await target(body.id, owner, owner), self = t.id === uid;
+      const reason = self ? reasonOf(false) : reasonOf(), patch: Record<string, unknown> = {};
+      let newName = "";
       if (body.username != null && body.username !== t.username) {
         const u = clip(body.username, 20);
         if (!/^[A-Za-z0-9_]{3,20}$/.test(u)) throw new Stop("Usernames have 3–20 letters, numbers or underscores.");
-        if (UNAME_RESERVED.test(u)) throw new Stop("That username is reserved.");
+        if (!owner && UNAME_RESERVED.test(u)) throw new Stop("That username is reserved.");
         const { data: taken } = await db.from("profiles").select("id").ilike("username", u.replace(/_/g, "\\_")).neq("id", t.id).maybeSingle();
         if (taken) throw new Stop("That username is already taken.");
-        patch.username = u;
+        newName = u;
       }
       if (body.clear_picture) { patch.avatar_img = null; patch.avatar = "🙂"; }
-      if (body.bio != null) patch.bio = clip(body.bio, 200);
-      if (!Object.keys(patch).length) throw new Stop("Nothing to change.");
-      const { error } = await db.from("profiles").update(patch).eq("id", t.id);
-      if (error) throw error;
-      await log("user.edit", { target: t, reason, detail: { ...patch, avatar_img: patch.avatar_img === null ? "removed" : undefined, old_username: patch.username ? t.username : undefined } });
-      await notify(t.id, "notice", "MateIQ staff changed your profile" + (patch.username ? ` (your username is now ${patch.username})` : "") + ". Reason: " + reason);
-      return json({ ok: true });
+      if (body.bio != null && body.bio !== (t.bio ?? "")) patch.bio = clip(body.bio, 200);
+      if (!newName && !Object.keys(patch).length) throw new Stop("Nothing to change.");
+      if (newName) {
+        // also moves the login address of username-only accounts, so they can log in with the new name
+        const { data: r, error } = await db.rpc("admin_rename", { p_user: t.id, p_name: newName });
+        if (error) {
+          if (t.kind === "username") throw new Stop("Run the 0012_rename migration in Supabase first (needed to rename username accounts).");
+          patch.username = newName;
+        } else if (r !== "ok") throw new Stop(String(r));
+      }
+      if (Object.keys(patch).length) { const { error } = await db.from("profiles").update(patch).eq("id", t.id); if (error) throw error; }
+      await log("user.edit", { target: t, reason, detail: { username: newName || undefined, old_username: newName ? t.username : undefined, bio: patch.bio, avatar_img: patch.avatar_img === null ? "removed" : undefined } });
+      if (!self) await notify(t.id, "notice", "MateIQ staff changed your profile" + (newName ? ` (your username is now ${newName}` + (t.kind === "username" ? " — use it to log in" : "") + ")" : "") + ". Reason: " + reason);
+      return json({ ok: true, username: newName || t.username });
     }
     if (action === "user.ban" || action === "user.unban") {
       const t = await target(body.id), reason = reasonOf(), s = await sanctions(t.id);

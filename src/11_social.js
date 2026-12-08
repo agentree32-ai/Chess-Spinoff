@@ -4,7 +4,7 @@
    Chat messages are stored in public.chat_messages: the database stamps the sender and enforces
    who may read or post (lobby: everyone signed in; game chat: only the two players). */
 const SO={pres:null,people:{},prof:{},chat:null,lob:[],lobLoaded:false,game:{},open:false,unread:0,live:null,
- muted:lsGet("chatmute",[]),pT:0};
+ muted:lsGet("chatmute",[]),mutedN:lsGet("chatmuten",{}),pT:0};
 const soEl=id=>document.getElementById(id);
 const soTime=t=>new Date(t).toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});
 
@@ -51,9 +51,9 @@ function soNavBadge(){const b=document.querySelector('#top nav [data-v="chat"]')
  if(!SO.unread){if(e)e.remove();return}if(!e){e=document.createElement("em");e.className="navb";b.appendChild(e)}e.textContent=SO.unread>9?"9+":SO.unread}
 function soMsgHTML(m){if(m.sender_kind=="system")return'<div class="cm cmsys"><div class="cmh"><b>📢 MateIQ</b><small>'+soTime(m.created_at)+'</small>'+(typeof stCan=="function"&&!m.game_id&&stCan("chat.delete")?'<button class="cmx" data-sdel="'+m.id+'" title="Delete">🗑</button>':"")+'</div><div class="cmb">'+esc(String(m.body).replace(/^📢\s*/,""))+"</div></div>";
  const me=ON.user&&m.sender_id==ON.user.id,mu=SO.muted.includes(m.sender_id)&&!me;
- if(mu)return'<div class="cm mu cmm"><small>Message from a muted player</small></div>';
+ if(mu)return'<div class="cm mu cmm"><small>Message from a player you muted</small> <button class="lnk" data-unmute="'+m.sender_id+'" style="margin:0">Unmute</button></div>';
  return'<div class="cm'+(me?" me":"")+'"><div class="cmh">'+(m.sender_id&&!me?'<button class="lnk hop" data-pu="'+m.sender_id+'">'+esc(m.sender_name)+"</button>":"<b>"+esc(me?"You":m.sender_name)+"</b>")+(m.sender_kind=="guest"?' <i class="cmg">guest</i>':"")+roleBadge(m.sender_role)+
-  '<small>'+soTime(m.created_at)+"</small>"+staffMsgTools(m)+(!me&&m.sender_id?'<button class="cmx" data-mute="'+m.sender_id+'" title="Mute this player (only for you)">🔇</button>':"")+'</div><div class="cmb">'+(typeof gifUrl=="function"&&gifUrl(m.body)?gifImg(gifUrl(m.body)):esc(m.body))+"</div></div>"}
+  '<small>'+soTime(m.created_at)+"</small>"+staffMsgTools(m)+(!me&&m.sender_id?'<button class="cmx" data-mute="'+m.sender_id+'" data-mn="'+esc(m.sender_name)+'" title="Mute this player (only for you)">🔇</button>':"")+'</div><div class="cmb">'+(typeof gifUrl=="function"&&gifUrl(m.body)?gifImg(gifUrl(m.body)):esc(m.body))+"</div></div>"}
 function soChatHTML(key,ph){const guestLobby=key=="lobby"&&onIsGuest();
  return'<div class="chat" data-chat="'+key+'"><div class="chl" aria-live="polite"></div>'+
   (guestLobby?'<div class="chno">Create an account to post in the live chat. <button class="lnk" style="margin:0" onclick="auLeaveGuest(\'register\')">Create account</button></div>':
@@ -68,8 +68,8 @@ async function soSend(form,gif){const box=form.closest(".chat"),key=box.dataset.
  if(!gif){inp.value="";inp.focus()}soIncoming(data)}
 document.addEventListener("submit",e=>{const f=e.target.closest(".chf");if(!f)return;e.preventDefault();soSend(f)});
 document.addEventListener("click",e=>{const t=e.target;
- const mu=t.closest("[data-mute]");if(mu){const id=mu.dataset.mute;if(!SO.muted.includes(id))SO.muted.push(id);lsSet("chatmute",SO.muted);soRepaintAll();toast("🔇 Muted — you won’t see their messages");return}
- const um=t.closest("[data-unmute]");if(um){SO.muted=SO.muted.filter(x=>x!=um.dataset.unmute);lsSet("chatmute",SO.muted);soRepaintAll();if(SO.open)soPeopleRender();if(vw=="chat")chatSide();return}
+ const mu=t.closest("[data-mute]");if(mu){const id=mu.dataset.mute;if(ON.user&&id==ON.user.id)return;if(!SO.muted.includes(id))SO.muted.push(id);if(mu.dataset.mn)SO.mutedN[id]=mu.dataset.mn;soMuteSave();toast("🔇 Muted — only you stop seeing their messages");return}
+ const um=t.closest("[data-unmute]");if(um){const id=um.dataset.unmute;SO.muted=SO.muted.filter(x=>x!=id);delete SO.mutedN[id];soMuteSave();toast("🔊 Unmuted");return}
  if(t.closest('[data-sot="close"]'))return soPanel(false);
  if(t.closest("[data-chx]"))return chPanel(false);
  if(t.closest("#onlc")){e.stopPropagation();return soPanel(!SO.open)}
@@ -77,6 +77,10 @@ document.addEventListener("click",e=>{const t=e.target;
  if(SO.open&&(!t.closest("#sopanel")||t.closest("[data-v],[data-pu]")))soPanel(false);
  if(SO.chOpen&&(!t.closest("#chpanel")||t.closest("[data-v],[data-pu]")))chPanel(false)});
 addEventListener("keydown",e=>{if(e.key=="Escape"){if(SO.open)soPanel(false);if(SO.chOpen)chPanel(false);const f=soEl("fbpop");if(f)f.remove()}});
+/* personal mutes: kept on this device only, nobody else is affected */
+function soMuteSave(){lsSet("chatmute",SO.muted);lsSet("chatmuten",SO.mutedN);soRepaintAll();if(SO.open)soPeopleRender();if(vw=="chat")chatSide();if(vw=="profile"&&typeof HIST!="undefined"&&HIST.p&&typeof profRender=="function")try{profRender()}catch(e){}}
+function soMutedHTML(){const L=SO.muted.filter(id=>!ON.user||id!=ON.user.id);if(!L.length)return"";
+ return'<div class="somuted"><b>🔇 Muted by you · '+L.length+'</b><small class="mu">Only you stop seeing their messages.</small>'+L.map(id=>{const p=SO.prof[id];return'<span>'+esc(p?p.n:SO.mutedN[id]||"Player")+' <button class="sbtn" data-unmute="'+id+'">Unmute</button></span>'}).join("")+"</div>"}
 function soRepaintAll(){soPaint("lobby");Object.keys(SO.game).forEach(soPaint)}
 
 /* ---------- top-bar panel: players online ---------- */
@@ -98,7 +102,7 @@ function chatOpen(){const el=soEl("chatv");if(typeof viewIn=="function")viewIn(e
   el.dataset.u=ON.user.id;el.dataset.g=String(onIsGuest())}
  soLoadLobby();soPaint("lobby");chatSide();SO.unread=0;soNavBadge();soBtn();
  const i=el.querySelector(".chf input");if(i&&matchMedia("(pointer:fine)").matches)setTimeout(()=>i.focus(),50)}
-function chatSide(){const p=soEl("chppl"),c=soEl("chcount");if(!p)return;const L=soOnline();c.textContent="👥 Online now · "+L.length;p.innerHTML=soPeopleListHTML(L)}
+function chatSide(){const p=soEl("chppl"),c=soEl("chcount");if(!p)return;const L=soOnline();c.textContent="👥 Online now · "+L.length;p.innerHTML=soPeopleListHTML(L)+soMutedHTML()}
 
 /* ---------- in-game chat (game panel) ---------- */
 function soGameChat(){const el=soEl("mpchat"),g=typeof MP!="undefined"&&MP.g;if(!el)return;

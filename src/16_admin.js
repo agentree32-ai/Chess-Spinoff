@@ -78,6 +78,7 @@ function admUserHTML(){const U=ADM.user;if(U.loading)return'<section class="olc 
    (admLive(s.play_blocked_until)?admBtn("unrestrict","▶ Allow online play","restrict.play"):admBtn("restrict","🚫 Block online play","restrict.play"))+
    admBtn("logout","🔒 Log out everywhere","users.logout")+admBtn("reset","🔑 Reset login","users.reset_login")+admBtn("edit","✎ Edit profile","users.edit")+admBtn("rating","📈 Set rating","rating.adjust")+
    admBtn("role","🛡 Staff role","staff.manage")+admBtn("delete","🗑 Delete account","users.delete",' class="sbtn bdang"')+"</div>"}
+ else if(STF.me.owner)h+='<div class="admacts">'+admBtn("edit","✎ Edit profile / username","users.edit")+"</div>";
  else if(p.id!=ADM.info.me.id)h+='<p class="mu">🛡 This player is staff of your rank or higher — you can view them but not act on them.</p>';
  // notes
  h+='<h3 class="admh3">Moderation notes <small class="mu">(staff only)</small></h3>'+(stCan("notes.write")?'<form class="admsearch" data-af="note"><input class="inp" id="admnote" maxlength="1000" placeholder="Add an internal note…"><button class="btn btn2">Add note</button></form>':"")+
@@ -106,8 +107,9 @@ async function admUserAct(k){const U=ADM.user,p=U&&U.profile;if(!p)return;const 
  if(k=="logout"){const v=await admAsk({title:"🔒 Log "+n+" out on every device",reason:true,ok:"Log out"});if(v)r=await admDo("user.logout",{id,reason:v.reason},"🔒 Logged out")}
  if(k=="reset"){const v=await admAsk({title:"🔑 Reset "+n+"’s login",text:"Email accounts get a password-reset email. Username accounts get a one-time temporary password that you pass on to them privately.",reason:true,ok:"Reset"});
   if(v){r=await admDo("user.reset_login",{id,reason:v.reason,site:SITE_URL});if(r&&r.method=="email")toast("🔑 Reset email sent");if(r&&r.password)await admAsk({title:"Temporary password for "+n,text:"Give this to the player privately. It is not shown again.<br><code class=\"admpw\">"+esc(r.password)+"</code>",ok:"Done"})}}
- if(k=="edit"){const v=await admAsk({title:"✎ Edit "+n+"’s profile",fields:[{k:"username",l:"Username",v:n,max:20},{k:"bio",l:"Bio",t:"textarea",v:p.bio||"",max:200},{k:"pic",l:"Remove their profile picture",t:"check"}],reason:true,ok:"Save"});
-  if(v)r=await admDo("user.edit",{id,username:v.username!=n?v.username:undefined,bio:v.bio!=(p.bio||"")?v.bio:undefined,clear_picture:v.pic,reason:v.reason},"✎ Profile updated")}
+ if(k=="edit"){const v=await admAsk({title:"✎ Edit "+n+"’s profile",fields:[{k:"username",l:"Username",v:n,max:20},{k:"bio",l:"Bio",t:"textarea",v:p.bio||"",max:200},{k:"pic",l:"Remove their profile picture",t:"check"}],reason:id==ON.user.id?"Reason (optional)":true,reasonReq:id!=ON.user.id,ok:"Save"});
+  if(v)r=await admDo("user.edit",{id,username:v.username!=n?v.username:undefined,bio:v.bio!=(p.bio||"")?v.bio:undefined,clear_picture:v.pic,reason:v.reason},"✎ Profile updated");
+  if(r&&id==ON.user.id){if(r.username)ON.profile.username=P.name=r.username;if(v.pic)P.img="";psave();auRefreshUI()}}
  if(k=="rating"){const v=await admAsk({title:"📈 Set "+n+"’s rating",text:"Use this to reverse fraudulent rating changes or reset a rating.",fields:[{k:"r",l:"New rating (100–3500)",t:"number",v:(p.player_stats||{}).rating||1200}],reason:true,ok:"Set rating"});
   if(v)r=await admDo("user.rating",{id,rating:+v.r,reason:v.reason},"📈 Rating updated")}
  if(k=="delete"){const v=await admAsk({title:"🗑 Delete "+n+"’s account",text:"This permanently deletes the account, profile and statistics. It cannot be undone. Type their username to confirm.",fields:[{k:"confirm",l:"Username"}],confirmWord:n,reason:true,ok:"Delete forever",danger:1});

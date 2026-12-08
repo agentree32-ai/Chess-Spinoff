@@ -140,7 +140,7 @@ function ratingLine(){const r=myRating(),n=ON.stats?ON.stats.games:0;
 
 /* ---------- profile sync (server profile ↔ local display profile) ---------- */
 function onPushProfile(){if(!ON.user||!ON.profile)return;const u={avatar:P.av||"🙂",country:P.flag||""};if(PCOLS_X)u.avatar_img=P.img||null;
- ON.sb.from("profiles").update(u).eq("id",ON.user.id).then(({error})=>{if(error)console.warn("MateIQ profile update:",error.message);else Object.assign(ON.profile,u)})}
+ ON.sb.from("profiles").update(u).eq("id",ON.user.id).then(({error})=>{if(error){console.warn("MateIQ profile update:",error.message);if(typeof toast=="function")toast("⚠ Couldn’t save your profile online"+(u.avatar_img?" — the picture shows only on this device":"")+": "+error.message)}else Object.assign(ON.profile,u)})}
 function auSyncProfile(){const p=ON.profile;if(!p||AU.synced==p.id)return;AU.synced=p.id;P.name=p.username;
  const dbDefault=(p.avatar||"🙂")=="🙂"&&!p.country&&!profImg(p);
  if(dbDefault&&((P.av&&P.av!="🙂")||P.flag||P.img))onPushProfile();else{P.av=p.avatar||"🙂";P.flag=p.country||"";if(PCOLS_X)P.img=profImg(p)}psave()}

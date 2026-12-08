@@ -40,8 +40,8 @@ function admAsk(o){return new Promise(res=>{const d=document.createElement("div"
 async function admDo(action,args,okMsg){try{const r=await admCall(action,args);if(okMsg)toast(okMsg);return r||{}}catch(e){toast("⚠ "+e.message);return null}}
 const MUTE_OPTS=[[10,"10 minutes"],[60,"1 hour"],[360,"6 hours"],[1440,"24 hours"],[4320,"3 days"],[10080,"7 days"]];
 async function stMute(uid,name){const perm=stCan("chat.ban");
- const v=await admAsk({title:"⛔ Mute "+(name||"player")+" in chat",text:"They can’t post in any chat until it ends.",fields:[{k:"min",l:"How long",t:"select",o:MUTE_OPTS.concat(perm?[["perm","Permanently (chat ban)"]]:[]),v:60}],reason:true,ok:"Mute"});
- if(!v)return;return admDo("user.mute",{id:uid,minutes:v.min=="perm"?0:+v.min,permanent:v.min=="perm",reason:v.reason},"⛔ "+(name||"Player")+" is muted")}
+ const v=await admAsk({title:"⛔ Mute or unmute "+(name||"player")+" in chat",text:"A staff mute applies to everyone: they can’t post in any chat until it ends.",fields:[{k:"min",l:"What to do",t:"select",o:MUTE_OPTS.map(([a,b])=>[a,"Mute for "+b]).concat(perm?[["perm","Ban from chat permanently"]]:[]).concat([["un","🔊 Unmute (lift their mute)"]]),v:60}],reason:true,ok:"Apply"});
+ if(!v)return;if(v.min=="un")return admDo("user.unmute",{id:uid,reason:v.reason},"🔊 "+(name||"Player")+" is unmuted");return admDo("user.mute",{id:uid,minutes:v.min=="perm"?0:+v.min,permanent:v.min=="perm",reason:v.reason},"⛔ "+(name||"Player")+" is muted")}
 async function stWarn(uid,name){const v=await admAsk({title:"⚠ Warn "+(name||"player"),text:"They see this message as a warning from MateIQ staff.",reason:"Warning message",ok:"Send warning"});
  if(v)return admDo("user.warn",{id:uid,reason:v.reason},"⚠ Warning sent")}
 
@@ -109,7 +109,7 @@ function staffMsgTools(m){if(!ON.user||!m.sender_id)return"";const me=m.sender_i
  if(!me)h+='<button class="cmx" data-rep="'+m.id+'" data-repu="'+m.sender_id+'" data-sname="'+esc(m.sender_name)+'" title="Report this message">⚑</button>';
  if(m.game_id||!stIsStaff())return h;const lower=me||rankOf(m.sender_role)<myRank();if(!lower)return h;
  if(stCan("chat.delete"))h+='<button class="cmx" data-sdel="'+m.id+'" title="Delete this message for everyone (staff)">🗑</button>';
- if(!me&&stCan("chat.mute"))h+='<button class="cmx" data-smute="'+m.sender_id+'" data-sname="'+esc(m.sender_name)+'" title="Mute this player in chat (staff)">⛔</button>';
+ if(!me&&stCan("chat.mute"))h+='<button class="cmx" data-smute="'+m.sender_id+'" data-sname="'+esc(m.sender_name)+'" title="Mute or unmute this player in chat for everyone (staff)">⛔</button>';
  return h}
 function soRemoved(id){if(!id)return;const f=a=>{const i=a.findIndex(m=>m.id==id);if(i<0)return false;a.splice(i,1);return true};
  if(f(SO.lob))soPaint("lobby");Object.keys(SO.game).forEach(k=>{if(f(SO.game[k]))soPaint(k)})}
@@ -117,14 +117,17 @@ async function stDelMsg(id){const r=await admDo("chat.delete",{id:+id},"🗑 Mes
 
 /* ---------- profile: report button + staff box ---------- */
 function staffProfHTML(p,own){if(!ON.user)return"";
- if(own){let h="";if(stIsStaff())h+='<section class="olc stf"><h2>🛡 You are MateIQ '+esc((stRole(STF.me.role)||{}).label||"staff")+'</h2><p class="mu">'+(STF.me.suspended?"Your staff powers are suspended.":(STF.me.owner?"You have every permission.":(STF.me.perms||[]).length+" permissions."))+'</p><button class="btn" data-v="admin">Open the admin dashboard</button></section>';
+ const ren=STF.me&&STF.me.owner&&!STF.me.suspended?'<button class="sbtn" data-sren="'+p.id+'" data-sname="'+esc(p.username)+'">✎ Change username</button>':"";
+ if(own){let h=ren?'<section class="olc stf"><div class="stfb" style="margin:0">'+ren+"</div></section>":"";if(stIsStaff())h+='<section class="olc stf"><h2>🛡 You are MateIQ '+esc((stRole(STF.me.role)||{}).label||"staff")+'</h2><p class="mu">'+(STF.me.suspended?"Your staff powers are suspended.":(STF.me.owner?"You have every permission.":(STF.me.perms||[]).length+" permissions."))+'</p><button class="btn" data-v="admin">Open the admin dashboard</button></section>';
   const s=STF.sanc,lv=x=>x&&(/infinity/i.test(String(x))||Date.parse(x)>Date.now());
   if(s&&lv(s.chat_muted_until))h+='<section class="olc stf"><p style="margin:0">⛔ '+(/infinity/i.test(String(s.chat_muted_until))?"You’re banned from chat.":"You’re muted in chat until "+new Date(s.chat_muted_until).toLocaleString()+".")+(s.mute_reason?" Reason: "+esc(s.mute_reason):"")+"</p></section>";
   if(s&&lv(s.play_blocked_until))h+='<section class="olc stf"><p style="margin:0">🚫 You can’t start online games until '+(/infinity/i.test(String(s.play_blocked_until))?"further notice":new Date(s.play_blocked_until).toLocaleString())+"."+(s.play_reason?" Reason: "+esc(s.play_reason):"")+"</p></section>";
   return h}
- let h='<section class="olc stf"><div class="stfb" style="margin:0"><button class="sbtn" data-prep="'+p.id+'">⚑ Report '+esc(p.username)+"</button>";
+ const pm=typeof SO!="undefined"&&SO.muted.includes(p.id);
+ let h='<section class="olc stf"><div class="stfb" style="margin:0"><button class="sbtn" data-prep="'+p.id+'">⚑ Report '+esc(p.username)+"</button>"+
+  (pm?'<button class="sbtn" data-unmute="'+p.id+'" title="Show their chat messages again">🔊 Unmute (just for you)</button>':'<button class="sbtn" data-mute="'+p.id+'" data-mn="'+esc(p.username)+'" title="Hide their chat messages — only for you">🔇 Mute (just for you)</button>')+ren;
  if(stCan("users.view")&&rankOf(p.role)<myRank()){h+='<button class="sbtn" data-admu="'+p.id+'">🛡 Open in admin</button>';
-  if(stCan("warn.issue"))h+='<button class="sbtn" data-stw="'+p.id+'">⚠ Warn</button>';if(stCan("chat.mute"))h+='<button class="sbtn" data-stm="'+p.id+'">⛔ Mute</button>'}
+  if(stCan("warn.issue"))h+='<button class="sbtn" data-stw="'+p.id+'">⚠ Warn</button>';if(stCan("chat.mute"))h+='<button class="sbtn" data-stm="'+p.id+'">⛔ Mute / unmute</button>'}
  return h+"</div></section>"}
 
 document.addEventListener("click",e=>{const t=e.target;
@@ -134,6 +137,14 @@ document.addEventListener("click",e=>{const t=e.target;
  const pr=t.closest("[data-prep]");if(pr&&HIST.p)return stReport({target:pr.dataset.prep,name:HIST.p.username});
  const au=t.closest("[data-admu]");if(au){ADM.want={tab:"users",user:au.dataset.admu};return show("admin")}
  const sw=t.closest("[data-stw]");if(sw&&HIST.p)return stWarn(sw.dataset.stw,HIST.p.username);
- const sm=t.closest("[data-stm]");if(sm&&HIST.p)return stMute(sm.dataset.stm,HIST.p.username)},true);
+ const sm=t.closest("[data-stm]");if(sm&&HIST.p)return stMute(sm.dataset.stm,HIST.p.username);
+ const sr=t.closest("[data-sren]");if(sr){e.stopPropagation();return stRename(sr.dataset.sren,sr.dataset.sname)}},true);
+// owner only: rename anyone, themselves included (the server checks this again)
+async function stRename(id,name){const self=ON.user&&id==ON.user.id;
+ const v=await admAsk({title:"✎ Change "+(self?"your":esc(name)+"’s")+" username",text:"3–20 letters, numbers or underscores."+(self?"":" Username-only accounts log in with the new name from now on — the player is told."),fields:[{k:"u",l:"New username",v:name,max:20,req:1}],reason:self?"Reason (optional)":true,reasonReq:!self,ok:"Change username"});
+ if(!v||v.u==name)return;const r=await admDo("user.edit",{id,username:v.u,reason:v.reason},"✎ Username changed to "+v.u);if(!r)return;
+ if(self){ON.profile.username=r.username||v.u;P.name=ON.profile.username;psave();if(typeof auRefreshUI=="function")auRefreshUI()}
+ if(typeof HIST!="undefined"&&HIST.p&&HIST.p.id==id){HIST.p.username=r.username||v.u;try{profRender()}catch(e){}}
+ if(typeof SO!="undefined"&&SO.prof[id])SO.prof[id].n=r.username||v.u;if(typeof ADM!="undefined"&&vw=="admin"&&ADM.user)admOpenUser(id)}
 
 if(typeof onWatch=="function")onWatch(ev=>{stUnsub();stLoadSettings();stLoadMe().then(()=>{if(typeof soRepaintAll=="function")soRepaintAll()});if(ON.sb)stSub()});
