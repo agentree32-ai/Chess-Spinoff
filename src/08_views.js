@@ -56,8 +56,8 @@ function anaNode(fen,parent,r){return{id:++ANA.id,fen,parent,kids:[],san:r?r.san
 function anaReset(fen){ANA.root=anaNode(fen||SFEN,null,null);ANA.cur=ANA.root;ANA.sel=null;ANA.leg=[];ANA.lines=[]}
 function anaOpen(){if(!ANA.root)anaReset();if(ANA.eng)needEngine();anaRender();anaPanel();anaEval()}
 function anaFromGame(start,sans,ply,vs,v9){ANA.mode="ana";anaReset(start||SFEN);let n=ANA.root,stop=false;const path=[n];
- (sans||[]).forEach(s=>{if(stop)return;const t=new Chess(n.fen),r=t.move(s,{sloppy:true});if(!r){stop=true;return}const k=anaNode(t.fen(),n,r);n.kids.push(k);n=k;path.push(k)});
- let c=path[Math.min(ply==null?path.length-1:ply,path.length-1)];(vs||[]).forEach(s=>{const t=new Chess(c.fen),r=t.move(s,{sloppy:true});if(!r)return;let k=c.kids.find(x=>x.uci==r.from+r.to+(r.promotion||""));if(!k){k=anaNode(t.fen(),c,r);c.kids.push(k)}c=k});
+ (sans||[]).forEach(s=>{if(stop)return;const t=new Chess(n.fen),r=crMoveAny(t,s);if(!r){stop=true;return}const k=anaNode(t.fen(),n,r);n.kids.push(k);n=k;path.push(k)});
+ let c=path[Math.min(ply==null?path.length-1:ply,path.length-1)];(vs||[]).forEach(s=>{const t=new Chess(c.fen),r=crMoveAny(t,s);if(!r)return;let k=c.kids.find(x=>x.uci==r.from+r.to+(r.promotion||""));if(!k){k=anaNode(t.fen(),c,r);c.kids.push(k)}c=k});
  ANA.cur=c;ANA.flip=me=="b";if(vw!="analysis")show("analysis");else anaOpen();if(stop)toast(v9?"Chess960 castling isn't supported on the analysis board — the game was loaded up to that move":"Some moves couldn't be loaded")}
 function anaPlay(mv,nan){const c=ANA.cur,u=mv.from+mv.to+(mv.promotion||"");let k=c.kids.find(x=>x.uci==u);
  if(!k){const t=new Chess(c.fen),r=t.move({from:mv.from,to:mv.to,promotion:mv.promotion});if(!r)return;k=anaNode(t.fen(),c,r);c.kids.push(k)}

@@ -8,7 +8,7 @@ const spTurn=()=>SP.g?SP.g.fen.split(" ")[1]:"w";
 function watchOpen(){if(!SP.inited){SP.inited=true;attachBoard($("wbd"),{click:()=>{},draw:SP.dr,redraw:()=>spRender()})}
  if(SP.g)spRender();else spLoadList()}
 async function spLoadList(){if(!ON.user||!ON.sb){spRender();return}SP.loading=true;spRender();const u=spMe();
- const{data,error}=await ON.sb.from("games").select("id,white_id,black_id,white_name,black_name,time_base,time_inc,ply,white_rating,black_rating,rated,started_at,updated_at")
+ const{data,error}=await ON.sb.from("games").select("*")
   .eq("status","active").neq("white_id",u).neq("black_id",u).order("updated_at",{ascending:false}).limit(30);
  SP.loading=false;SP.list=error?[]:data||[];SP.err=error?error.message:"";spPeople(SP.list.flatMap(x=>[x.white_id,x.black_id]));if(vw=="watch")spRender()}
 async function spPeople(ids){ids=[...new Set(ids.filter(x=>x&&!SP.ppl[x]))];if(!ids.length||!ON.sb)return;
@@ -23,11 +23,13 @@ async function spWatch(id){const{data,error}=await ON.sb.from("games").select("*
  SP.ch=ch;spRender()}
 async function spResync(){if(!SP.g)return;const{data}=await ON.sb.from("games").select("*").eq("id",SP.g.id).maybeSingle();if(data)spApply(data)}
 function spApply(n){const o=SP.g;if(!o||!n||n.id!=o.id||n.ply<o.ply)return;SP.g=n;SP.at=Date.now();
- if(n.ply==o.ply+1&&SP.vp==null){const u=n.moves[n.moves.length-1],t=new Chess(o.fen),r=t.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(r){SP.anim=mvAnim(r);sfxMove(r,t)}}
+ if(n.ply==o.ply+1&&SP.vp==null){const u=n.moves[n.moves.length-1],t=new Chess(o.fen),r=crPlayUci(t,u);if(r){SP.anim=mvAnim(r);sfxMove(r,t)}}
  if(o.status=="active"&&n.status!="active")sfx("start");if(vw=="watch")spRender()}
 function spUnsub(){if(SP.ch){try{ON.sb.removeChannel(SP.ch)}catch(e){}SP.ch=null}}
 function spLeave(){spUnsub();SP.g=null;spLoadList()}
-function spFenAt(p){const g=SP.g,t=new Chess(g.start_fen);for(let i=0;i<p&&i<g.moves.length;i++){const u=g.moves[i];t.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})}return t.fen()}
+function spFenAt(p){const g=SP.g;return crReplay(g.start_fen,g.moves,p).ch.fen()}
+// spectators see the creature's effects too (but not hidden information like a player's reveals)
+function spCre(n){const g=SP.g;if(!g.creature||!CRE[g.creature])return null;const x=crCtxOf({id:g.creature,seed:+g.creature_seed},crReplay(g.start_fen,g.moves,n));return{x,fx:creFx(x),d:CRE[g.creature]}}
 function spClockMs(c){const g=SP.g;if(!g||!g.time_base)return null;let ms=+(c=="w"?g.white_ms:g.black_ms);
  if(g.status=="active"&&g.ply>=2&&spTurn()==c&&g.last_move_at)ms-=Date.now()-Date.parse(g.last_move_at);return Math.max(0,ms)}
 function spTick(){if(vw!="watch"||!SP.g)return;["w","b"].forEach(c=>{const el=$("spclk"+c);if(!el)return;const ms=spClockMs(c);el.textContent=mpFmt(ms);
@@ -43,17 +45,18 @@ function spResult(g){if(g.status=="active")return(spTurn()=="w"?"White":"Black")
 function spListHTML(){const hero='<div class="olh"><div class="olic">👀</div><div><h1>Watch live games</h1><p>Follow other players’ online games move by move. You can’t see their private chat, and your own games aren’t listed here.</p></div></div>';
  if(!ON.user)return hero+'<div class="olc olcta"><h2>Log in to watch games</h2><p class="mu">Watching needs an account or a guest session.</p><div class="olbtns"><button class="btn" data-sp="login">Log in or play as guest</button></div></div>';
  const rows=SP.list.map(x=>{const n=c=>{const id=c=="w"?x.white_id:x.black_id,p=SP.ppl[id],r=x.rated?(c=="w"?x.white_rating:x.black_rating):p&&p.r;return esc((c=="w"?x.white_name:x.black_name)||(p&&p.n)||"?")+(r!=null?' <span class="rt">('+r+")</span>":"")};
-  return'<div class="sprow"><div class="spvs"><span>'+pcs("w","k","pcg")+n("w")+'</span><span>'+pcs("b","k","pcg")+n("b")+'</span></div><small class="mu">'+mpTcText(x)+" · move "+(Math.floor(x.ply/2)+1)+(x.rated?" · rated":"")+'</small><button class="btn" data-spw="'+x.id+'">👀 Watch</button></div>'}).join("");
+  return'<div class="sprow"><div class="spvs"><span>'+pcs("w","k","pcg")+n("w")+'</span><span>'+pcs("b","k","pcg")+n("b")+'</span></div><small class="mu">'+(x.creature&&CRE[x.creature]?CRE[x.creature].ic+" "+CRE[x.creature].n+" · ":"")+mpTcText(x)+" · move "+(Math.floor(x.ply/2)+1)+(x.rated?" · rated":"")+'</small><button class="btn" data-spw="'+x.id+'">👀 Watch</button></div>'}).join("");
  return hero+'<div class="olc"><div class="sphd"><h2>Live now</h2><button class="sbtn" data-sp="refresh">↻ Refresh</button></div>'+(SP.loading&&!SP.list.length?'<p class="mu">Looking for games…</p>':SP.err?'<p class="mu">Couldn’t load games: '+esc(SP.err)+"</p>":rows||'<p class="mu">Nobody else is playing right now. Check back in a minute — this list refreshes by itself.</p>')+"</div>"}
 function spRender(){const L=$("watchv");if(!L)return;const g=SP.g;L.classList.toggle("lob",!g);
  if(!g){$("wlist").innerHTML=spListHTML();return}
  const F=SP.vp==null?g.fen:spFenAt(SP.vp),t=new Chess(F),A=SP.anim;SP.anim=null;
  let lm=null;const n=SP.vp==null?g.moves.length:SP.vp,u=n?g.moves[n-1]:null;if(u)lm={from:u.slice(0,2),to:u.slice(2,4)};
- $("wbd").innerHTML=boardHTML({B:t.board(),flip:SP.flip,lm,hl:SP.dr.c,ck:ckSq(t)})+arrowSVG(SP.dr.a,SP.flip);doAnim(A,"wbd",SP.flip);
+ $("wbd").innerHTML=boardHTML({B:t.board(),flip:SP.flip,lm,hl:SP.dr.c,ck:ckSq(t)})+arrowSVG(SP.dr.a,SP.flip);const cr=spCre(n),wb=$("wbd");wb.dataset.cre=cr?cr.x.id:"";wb.classList.toggle("cre-gl",!!(cr&&cr.fx.glitch));if(cr)creDecorate(wb,cr.fx,null,{});doAnim(A,"wbd",SP.flip);
  const top=SP.flip?"w":"b";mpPut($("wpt"),spBar(top,t));mpPut($("wpb"),spBar(top=="w"?"b":"w",t));
  const ov=$("spmv"),osc=ov?ov.scrollTop:0;
  const side='<div class="hd"><span>👀</span>Watching <small class="mu" style="margin-left:auto;font-size:13px">'+mpTcText(g)+"</small></div>"+
   '<div class="sec mpst"><b>'+esc(spResult(g))+"</b>"+(SP.vp!=null?'<small class="mu" style="display:block">Viewing move '+SP.vp+" of "+g.moves.length+" — press ⏭ to return to the live position</small>":"")+"</div>"+
+  (cr?'<div class="sec"><div class="crh" style="--cc:'+cr.d.col+'"><span class="crbig sm">'+cr.d.ic+"</span><div><b>"+cr.d.n+"</b><small>"+(g.status=="active"?cr.fx.status||"":"")+'</small></div></div><details class="crmore"><summary>Rules</summary><ul class="crr">'+cr.d.rules.map(x=>"<li>"+x+"</li>").join("")+"</ul></details></div>":"")+
   '<div class="sec">'+pieceCountHTML(t,top)+"</div>"+
   '<div id="spmv" class="mv mpmv">'+(g.sans.length?mlist(g.sans.map(x=>({san:x})),g.start_fen,n,"data-spm"):'<small class="mu" style="padding:12px;display:block">No moves yet.</small>')+"</div>"+
   '<div class="ctl"><button data-spn="s" title="First move">⏮</button><button data-spn="-" title="Previous move">◀</button><button data-spn="+" title="Next move">▶</button><button data-spn="e" title="Live position">⏭</button><button data-sp="flip" title="Flip board">⇅</button></div>'+
