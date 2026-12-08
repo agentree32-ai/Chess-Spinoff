@@ -3487,7 +3487,8 @@ function stFeat(k){const f=STF.set.features||{};return f[k]!==false&&(k!="four_p
 /* ---------- calling the server ---------- */
 async function admCall(action,args){if(!ON.sb||!ON.user)throw new Error("Please log in.");
  const r=await ON.sb.functions.invoke("admin-action",{body:Object.assign({action},args||{})});
- if(r.error){let j={};try{j=await r.error.context.json()}catch(e){}throw new Error(j.error||(r.error.name=="FunctionsFetchError"?"The staff server isn’t reachable — is the admin-action Edge Function deployed?":"Something went wrong."))}
+ if(r.error){let j={};try{j=await r.error.context.json()}catch(e){}const st=r.error.context&&r.error.context.status;
+  throw new Error(j.error||(r.error.name=="FunctionsFetchError"||st==404?"The staff server isn’t reachable — deploy the admin-action Edge Function in Supabase.":st==401?"The admin-action Edge Function refused the login — turn “Verify JWT” off for it in Supabase.":"The staff server had an error"+(st?" ("+st+")":"")+" — check the admin-action logs in Supabase."))}
  return r.data}
 
 /* ---------- a small form dialog: resolves to the values, or null if cancelled ---------- */
@@ -3597,7 +3598,8 @@ function staffProfHTML(p,own){if(!ON.user)return"";
  let h='<section class="olc stf"><div class="stfb" style="margin:0"><button class="sbtn" data-prep="'+p.id+'">⚑ Report '+esc(p.username)+"</button>"+
   (pm?'<button class="sbtn" data-unmute="'+p.id+'" title="Show their chat messages again">🔊 Unmute (just for you)</button>':'<button class="sbtn" data-mute="'+p.id+'" data-mn="'+esc(p.username)+'" title="Hide their chat messages — only for you">🔇 Mute (just for you)</button>')+ren;
  if(stCan("users.view")&&rankOf(p.role)<myRank()){h+='<button class="sbtn" data-admu="'+p.id+'">🛡 Open in admin</button>';
-  if(stCan("warn.issue"))h+='<button class="sbtn" data-stw="'+p.id+'">⚠ Warn</button>';if(stCan("chat.mute"))h+='<button class="sbtn" data-stm="'+p.id+'">⛔ Mute / unmute</button>'}
+  if(stCan("warn.issue"))h+='<button class="sbtn" data-stw="'+p.id+'">⚠ Warn</button>';if(stCan("chat.mute"))h+='<button class="sbtn" data-stm="'+p.id+'">⛔ Mute / unmute</button>';
+  if(stCan("staff.manage")&&p.kind!="guest")h+='<button class="sbtn" data-srole="'+p.id+'">🛡 Give a role</button>'}
  return h+"</div></section>"}
 
 document.addEventListener("click",e=>{const t=e.target;
@@ -3608,7 +3610,14 @@ document.addEventListener("click",e=>{const t=e.target;
  const au=t.closest("[data-admu]");if(au){ADM.want={tab:"users",user:au.dataset.admu};return show("admin")}
  const sw=t.closest("[data-stw]");if(sw&&HIST.p)return stWarn(sw.dataset.stw,HIST.p.username);
  const sm=t.closest("[data-stm]");if(sm&&HIST.p)return stMute(sm.dataset.stm,HIST.p.username);
+ const sg=t.closest("[data-srole]");if(sg&&HIST.p){e.stopPropagation();return stGiveRole(HIST.p)}
  const sr=t.closest("[data-sren]");if(sr){e.stopPropagation();return stRename(sr.dataset.sren,sr.dataset.sname)}},true);
+// give or remove a staff role (only roles below your own rank; the server checks again)
+async function stGiveRole(p){const roles=Object.values(STF.roles).filter(r=>r.rank<myRank()).sort((a,b)=>b.rank-a.rank);
+ if(!roles.length)return toast("No roles below your rank — create one in Admin → Staff.");
+ const v=await admAsk({title:"🛡 Staff role for "+p.username,text:"They get the new tools after reloading the page. Fine-tune single permissions in Admin → Staff.",fields:[{k:"role",l:"Role",t:"select",o:[["","No role (regular player)"]].concat(roles.map(r=>[r.name,r.label+" (rank "+r.rank+")"])),v:p.role||""}],reason:true,ok:"Save role"});
+ if(!v||(v.role||null)==(p.role||null))return;const r=await admDo("staff.set_role",{id:p.id,role:v.role||null,reason:v.reason},v.role?"🛡 "+p.username+" is now "+((stRole(v.role)||{}).label||v.role):"🛡 Role removed");
+ if(r){if(HIST.p&&HIST.p.id==p.id){HIST.p.role=v.role||null;try{profRender()}catch(e){}}if(typeof SO!="undefined"&&SO.prof[p.id])SO.prof[p.id].ro=v.role||null}}
 // owner only: rename anyone, themselves included (the server checks this again)
 async function stRename(id,name){const self=ON.user&&id==ON.user.id;
  const v=await admAsk({title:"✎ Change "+(self?"your":esc(name)+"’s")+" username",text:"3–20 letters, numbers or underscores."+(self?"":" Username-only accounts log in with the new name from now on — the player is told."),fields:[{k:"u",l:"New username",v:name,max:20,req:1}],reason:self?"Reason (optional)":true,reasonReq:!self,ok:"Change username"});
