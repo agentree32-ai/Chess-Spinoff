@@ -144,6 +144,9 @@ function mpBar(c,X){const g=MP.g,id=g&&(c=="w"?g.white_id:g.black_id),p=id&&MP.p
  const tag=p?(p.k=="guest"?'<span class="rt">Guest</span>':p.r!=null?'<span class="rt">('+p.r+")</span>":""):"";
  const dot=g&&g.status=="active"&&!me&&MP.opOn!=null?'<i class="mpdot'+(MP.opOn?" on":"")+'" title="'+(MP.opOn?"Connected":"Disconnected")+'"></i>':"";
  return avHTML(p?p.av:(nm?"🙂":"⌛"))+'<div class="pi"><div class="pn"><b>'+esc(name)+"</b>"+(me?' <span class="mu">(you)</span>':"")+tag+(p&&p.fl?flagHTML(p.fl):"")+dot+"</div>"+(g&&X&&g.status!="waiting"?'<div class="cp">'+capHTML(X,c,g.start_fen||SFEN)+"</div>":"")+"</div>"+(g&&g.time_base?'<span class="clk" id="mpclk'+c+'"></span>':"")}
+/* Only touch the DOM when the markup really changed: rebuilding the side panel on every
+   update reset the move list's scroll position and made it jump after each move. */
+function mpSet(el,h){if(!el||el._mpH===h&&el.innerHTML!=="")return false;el._mpH=h;el.innerHTML=h;return true}
 function mpRender(){if(vw!="online"){mpNavDot();return}const g=MP.g,el=mpEl("onb");if(!el)return;
  const lob=!g||!ON.user;mpEl("onl").classList.toggle("lob",lob);
  if(lob){const f=document.activeElement&&document.activeElement.id=="mpcode",cv=f?document.activeElement.value:null;mpEl("onlob").innerHTML=mpLobbyHTML();
@@ -151,8 +154,8 @@ function mpRender(){if(vw!="online"){mpNavDot();return}const g=MP.g,el=mpEl("onb
  const F=g?mpDispFen():SFEN,t=new Chess(F),A=MP.anim;MP.anim=null;
  let lm=null;if(g){if(MP.pend&&MP.vp==null)lm=MP.optLm;else{const n=MP.vp==null?g.moves.length:MP.vp,u=n?g.moves[n-1]:null;if(u)lm={from:u.slice(0,2),to:u.slice(2,4)}}}
  el.innerHTML=boardHTML({B:t.board(),flip:MP.flip,lm,sel:MP.sel,dots:MP.sel?MP.leg:[],hl:MP.dr.c,ck:ckSq(t)})+arrowSVG(MP.dr.a,MP.flip);doAnim(A,"onb",MP.flip);
- const top=MP.flip?"w":"b";mpEl("mpt").innerHTML=mpBar(top,t);mpEl("mpb").innerHTML=mpBar(top=="w"?"b":"w",t);
- mpEl("onls").innerHTML=mpPanel();mpTick();mpNavDot();const mv=mpEl("mpmv");if(mv)scrollCur(mv);if(typeof soGameChat=="function")soGameChat()}
+ const top=MP.flip?"w":"b";mpSet(mpEl("mpt"),mpBar(top,t));mpSet(mpEl("mpb"),mpBar(top=="w"?"b":"w",t));
+ const ov=mpEl("mpmv"),osc=ov?ov.scrollTop:0;if(mpSet(mpEl("onls"),mpPanel())){const mv=mpEl("mpmv");if(mv){mv.scrollTop=osc;scrollCur(mv)}}mpTick();mpNavDot();if(typeof soGameChat=="function")soGameChat()}
 function mpPanel(){const g=MP.g,h='<div class="hd"><span>🌐</span>Online'+(g?' <small class="mu" style="margin-left:auto;font-size:13px">'+mpTcText(g)+"</small>":"")+"</div>";
  if(g.status=="waiting")return h+mpWaitHTML();
  return h+mpGameHTML()}
