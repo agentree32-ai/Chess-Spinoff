@@ -516,6 +516,13 @@ kbd{display:inline-block;min-width:20px;padding:2px 6px;border-radius:4px;backgr
 .sphd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.sphd h2{margin:0}
 .sprow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--bd)}.sprow .btn{grid-column:2;grid-row:1/3;margin:0;width:auto;padding:0 18px}.sprow .spvs,.sprow small{grid-column:1}
 .spvs{display:flex;flex-wrap:wrap;gap:4px 16px;font-weight:800}.spvs span{display:inline-flex;align-items:center;gap:4px}
+
+/* ---- GIFs in chat ---- */
+.gifb{flex:none;border:1px solid var(--bd);background:var(--pl);color:var(--tx);font:800 12px inherit;border-radius:8px;padding:0 10px;cursor:pointer}
+.cgif{display:block;max-width:min(220px,100%);max-height:170px;border-radius:8px;margin-top:2px;background:var(--pl)}
+.gifp{border:1px solid var(--bd);border-radius:10px;padding:8px;margin:6px 0;background:var(--pn);display:flex;flex-direction:column;gap:6px}.gifp[hidden]{display:none}.gifp .inp{margin:0}
+.gifr{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:4px;max-height:220px;overflow:auto}.gifr button{padding:0;border:0;background:none;cursor:pointer;border-radius:6px;overflow:hidden}.gifr .cgif{width:100%;height:90px;object-fit:cover;max-height:none;margin:0}
+.gifl{display:flex;gap:6px}.gifl .inp{flex:1;min-width:0;font-size:13px}.gifby{font-size:10px;color:var(--mu);text-align:right;font-weight:700}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="sdefs"><filter id="fWood" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".02 .45" numOctaves="3" seed="2" result="n"/><feColorMatrix in="n" values="0 0 0 0 .28 0 0 0 0 .14 0 0 0 0 .05 0 0 0 -1.4 .95" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="g2"/><feBlend in="g2" in2="SourceGraphic" mode="multiply"/></filter>
 <filter id="fMarble" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="4" seed="9" result="n"/><feColorMatrix in="n" values="0 0 0 0 .25 0 0 0 0 .27 0 0 0 0 .33 1 0 0 0 0" result="a"/><feComponentTransfer in="a" result="v"><feFuncA type="table" tableValues="0 0 0 0 .6 0 0 0 0 0"/></feComponentTransfer><feComposite in="v" in2="SourceAlpha" operator="in" result="v2"/><feBlend in="v2" in2="SourceGraphic" mode="multiply"/></filter>
@@ -3053,25 +3060,25 @@ function soIncoming(m){if(!m||!m.id)return;const mine=ON.user&&m.sender_id==ON.u
  if(!m.game_id){soMerge(SO.lob,[m]);soPaint("lobby");
   if(!mine&&vw!="chat"&&!SO.chOpen&&!SO.muted.includes(m.sender_id)){SO.unread++;soNavBadge();soBtn()}return}
  if(!SO.game[m.game_id])SO.game[m.game_id]=[];soMerge(SO.game[m.game_id],[m]);soPaint(m.game_id);
- if(!mine&&!SO.muted.includes(m.sender_id)){if(vw!="online")toast("💬 "+m.sender_name+": "+m.body.slice(0,60));else sfx("premove")}}
+ if(!mine&&!SO.muted.includes(m.sender_id)){if(vw!="online")toast("💬 "+m.sender_name+": "+(typeof gifUrl=="function"&&gifUrl(m.body)?"sent a GIF":m.body.slice(0,60)));else sfx("premove")}}
 function soNavBadge(){const b=document.querySelector('#top nav [data-v="chat"]');if(!b)return;let e=b.querySelector(".navb");
  if(!SO.unread){if(e)e.remove();return}if(!e){e=document.createElement("em");e.className="navb";b.appendChild(e)}e.textContent=SO.unread>9?"9+":SO.unread}
 function soMsgHTML(m){const me=ON.user&&m.sender_id==ON.user.id,mu=SO.muted.includes(m.sender_id)&&!me;
  if(mu)return'<div class="cm mu cmm"><small>Message from a muted player</small></div>';
  return'<div class="cm'+(me?" me":"")+'"><div class="cmh">'+(m.sender_id&&!me?'<button class="lnk hop" data-pu="'+m.sender_id+'">'+esc(m.sender_name)+"</button>":"<b>"+esc(me?"You":m.sender_name)+"</b>")+(m.sender_kind=="guest"?' <i class="cmg">guest</i>':"")+
-  '<small>'+soTime(m.created_at)+"</small>"+(!me&&m.sender_id?'<button class="cmx" data-mute="'+m.sender_id+'" title="Mute this player (only for you)">🔇</button>':"")+'</div><div class="cmb">'+esc(m.body)+"</div></div>"}
+  '<small>'+soTime(m.created_at)+"</small>"+(!me&&m.sender_id?'<button class="cmx" data-mute="'+m.sender_id+'" title="Mute this player (only for you)">🔇</button>':"")+'</div><div class="cmb">'+(typeof gifUrl=="function"&&gifUrl(m.body)?gifImg(gifUrl(m.body)):esc(m.body))+"</div></div>"}
 function soChatHTML(key,ph){const guestLobby=key=="lobby"&&onIsGuest();
  return'<div class="chat" data-chat="'+key+'"><div class="chl" aria-live="polite"></div>'+
   (guestLobby?'<div class="chno">Create an account to post in the live chat. <button class="lnk" style="margin:0" onclick="auLeaveGuest(\'register\')">Create account</button></div>':
-  '<form class="chf"><input class="inp" maxlength="300" autocomplete="off" placeholder="'+esc(ph||"Write a message…")+'" aria-label="Chat message"><button class="btn" type="submit" title="Send">➤</button></form>')+'<small class="cherr" role="alert"></small></div>'}
+  (typeof gifPickerHTML=="function"?gifPickerHTML():"")+'<form class="chf"><button type="button" class="gifb" data-gifopen title="Send a GIF" aria-label="Send a GIF">GIF</button><input class="inp" maxlength="300" autocomplete="off" placeholder="'+esc(ph||"Write a message…")+'" aria-label="Chat message"><button class="btn" type="submit" title="Send">➤</button></form>')+'<small class="cherr" role="alert"></small></div>'}
 function soPaint(key){const arr=key=="lobby"?SO.lob:SO.game[key]||[];
  document.querySelectorAll('.chat[data-chat="'+key+'"] .chl').forEach(l=>{const atEnd=l.scrollHeight-l.scrollTop-l.clientHeight<60;
   l.innerHTML=arr.length?arr.map(soMsgHTML).join(""):'<p class="mu chempty">'+(key=="lobby"?"No messages yet — say hi to everyone online 👋":"Chat with your opponent here. Be nice! ♟")+"</p>";if(atEnd||!l.dataset.init){l.scrollTop=l.scrollHeight;l.dataset.init=1}})}
-async function soSend(form){const box=form.closest(".chat"),key=box.dataset.chat,inp=form.querySelector("input"),err=box.querySelector(".cherr"),body=inp.value.trim();if(!body)return;
+async function soSend(form,gif){const box=form.closest(".chat"),key=box.dataset.chat,inp=form.querySelector("input"),err=box.querySelector(".cherr"),body=gif||inp.value.trim();if(!body)return;
  const btn=form.querySelector("button");btn.disabled=true;err.textContent="";
  const{data,error}=await ON.sb.from("chat_messages").insert({game_id:key=="lobby"?null:key,body}).select("id,game_id,sender_id,sender_name,sender_kind,body,created_at").single();btn.disabled=false;
  if(error){err.textContent=/too fast|Create an account|300|empty/i.test(error.message)?error.message:/row-level|permission/i.test(error.message)?"You can’t post here.":"Couldn’t send — check your connection.";return}
- inp.value="";inp.focus();soIncoming(data)}
+ if(!gif){inp.value="";inp.focus()}soIncoming(data)}
 document.addEventListener("submit",e=>{const f=e.target.closest(".chf");if(!f)return;e.preventDefault();soSend(f)});
 document.addEventListener("click",e=>{const t=e.target;
  const mu=t.closest("[data-mute]");if(mu){const id=mu.dataset.mute;if(!SO.muted.includes(id))SO.muted.push(id);lsSet("chatmute",SO.muted);soRepaintAll();toast("🔇 Muted — you won’t see their messages");return}
@@ -3245,6 +3252,44 @@ $("watchv").addEventListener("click",e=>{const t=e.target,w=t.closest("[data-spw
 addEventListener("keydown",e=>{if(vw!="watch"||!SP.g||/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||"")||e.ctrlKey||e.metaKey)return;
  const k={ArrowLeft:"-",ArrowRight:"+",ArrowUp:"s",Home:"s",ArrowDown:"e",End:"e"}[e.key];if(k){e.preventDefault();spNav(k)}else if(e.key=="f"||e.key=="F"){SP.flip=!SP.flip;spRender()}});
 if(typeof onWatch=="function")onWatch(()=>{if(!ON.user){spUnsub();SP.g=null;SP.list=[]}if(vw=="watch")watchOpen()});
+
+/* ===================== GIFs IN CHAT (live chat + game chat) =====================
+   A GIF is sent as an ordinary chat message whose text is "gif:<url>". Only URLs from GIPHY's
+   and Tenor's media servers are shown as images; anything else stays plain text, so nobody can
+   make other players' browsers load images from arbitrary sites.
+   Search needs a free GIPHY API key (developers.giphy.com → Create an API key → "API"). Paste it
+   below. Without a key the GIF button still works for pasted GIPHY/Tenor links.
+   GIPHY keys are meant to be used in the browser, so it's fine for this one to be public. */
+const GIPHY_KEY="";
+const GIF_RX=/^gif:(https:\/\/(?:media\d?\.giphy\.com\/media\/[A-Za-z0-9]{6,40}\/giphy\.gif|media\.tenor\.com\/[A-Za-z0-9_-]{6,40}\/[A-Za-z0-9_.-]{1,80}\.gif))$/;
+const gifUrl=body=>{const m=GIF_RX.exec(String(body||""));return m?m[1]:null};
+// turn whatever someone pasted into an allowed GIF URL (or null)
+function gifFromLink(s){s=String(s||"").trim();let m;
+ if((m=/^https?:\/\/(?:www\.)?giphy\.com\/(?:gifs|stickers)\/(?:[^\/?#]*-)?([A-Za-z0-9]{6,40})(?:[\/?#]|$)/.exec(s)))return"https://media.giphy.com/media/"+m[1]+"/giphy.gif";
+ if((m=/^https?:\/\/(?:media\d?|i)\.giphy\.com\/media\/(?:v1\.[^\/]+\/)?([A-Za-z0-9]{6,40})\//.exec(s)))return"https://media.giphy.com/media/"+m[1]+"/giphy.gif";
+ if((m=/^https:\/\/media\d?\.tenor\.com\/([A-Za-z0-9_-]{6,40})\/([A-Za-z0-9_.-]{1,80}\.gif)(?:\?|$)/.exec(s)))return"https://media.tenor.com/"+m[1]+"/"+m[2];
+ return null}
+function gifImg(url){return'<img class="cgif" src="'+esc(url)+'" alt="GIF" loading="lazy" referrerpolicy="no-referrer" decoding="async">'}
+function gifPickerHTML(){return'<div class="gifp" hidden>'+
+ (GIPHY_KEY?'<input class="inp gifq" placeholder="Search GIFs…" aria-label="Search GIFs" maxlength="60"><div class="gifr" aria-live="polite"></div><small class="gifby">Powered by GIPHY</small>':"")+
+ '<form class="gifl"><input class="inp" placeholder="'+(GIPHY_KEY?"…or paste":"Paste")+' a GIPHY or Tenor GIF link" aria-label="GIF link"><button class="sbtn" type="submit">Send GIF</button></form>'+
+ (GIPHY_KEY?"":'<small class="mu">Tip: on Tenor, right-click the GIF and copy the image address.</small>')+"</div>"}
+const GIFQ={t:null,n:0};
+async function gifSearch(box,q){const r=box.querySelector(".gifr");if(!r||!GIPHY_KEY)return;const n=++GIFQ.n;r.innerHTML='<p class="mu">Loading…</p>';
+ const u="https://api.giphy.com/v1/gifs/"+(q?"search":"trending")+"?api_key="+encodeURIComponent(GIPHY_KEY)+"&limit=24&rating=pg-13"+(q?"&q="+encodeURIComponent(q):"");
+ try{const j=await(await fetch(u)).json();if(n!=GIFQ.n)return;const d=(j.data||[]).filter(x=>/^[A-Za-z0-9]{6,40}$/.test(x.id));
+  r.innerHTML=d.length?d.map(x=>{const pv=(x.images&&(x.images.fixed_height_small||x.images.fixed_height)||{}).url||"";
+   return/^https:\/\/media\d?\.giphy\.com\//.test(pv)?'<button type="button" data-gif="'+x.id+'" title="'+esc(x.title||"GIF")+'">'+gifImg(pv)+"</button>":""}).join(""):'<p class="mu">No GIFs found.</p>'}
+ catch(e){if(n==GIFQ.n)r.innerHTML='<p class="mu">Couldn’t reach GIPHY.</p>'}}
+function gifClose(box){const p=box&&box.querySelector(".gifp");if(p)p.hidden=true}
+document.addEventListener("click",e=>{const t=e.target;
+ const op=t.closest("[data-gifopen]");if(op){const box=op.closest(".chat"),p=box.querySelector(".gifp");p.hidden=!p.hidden;
+  if(!p.hidden){const q=p.querySelector(".gifq");if(q){q.focus();if(!p.dataset.init){p.dataset.init=1;gifSearch(box,"")}}else p.querySelector(".gifl input").focus()}return}
+ const pick=t.closest("[data-gif]");if(pick){const box=pick.closest(".chat");gifClose(box);soSend(box.querySelector(".chf"),"gif:https://media.giphy.com/media/"+pick.dataset.gif+"/giphy.gif")}});
+document.addEventListener("input",e=>{const q=e.target.closest(".gifq");if(!q)return;const box=q.closest(".chat");clearTimeout(GIFQ.t);GIFQ.t=setTimeout(()=>gifSearch(box,q.value.trim()),350)});
+document.addEventListener("submit",e=>{const f=e.target.closest(".gifl");if(!f)return;e.preventDefault();const box=f.closest(".chat"),inp=f.querySelector("input"),u=gifFromLink(inp.value),err=box.querySelector(".cherr");
+ if(!u){err.textContent="That isn’t a GIPHY or Tenor GIF link.";return}err.textContent="";inp.value="";gifClose(box);soSend(box.querySelector(".chf"),"gif:"+u)});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){const p=e.target.closest&&e.target.closest(".gifp");if(p)p.hidden=true}});
 
 applyTheme();render();show("home");
 </script></body></html>

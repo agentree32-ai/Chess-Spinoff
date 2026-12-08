@@ -46,25 +46,25 @@ function soIncoming(m){if(!m||!m.id)return;const mine=ON.user&&m.sender_id==ON.u
  if(!m.game_id){soMerge(SO.lob,[m]);soPaint("lobby");
   if(!mine&&vw!="chat"&&!SO.chOpen&&!SO.muted.includes(m.sender_id)){SO.unread++;soNavBadge();soBtn()}return}
  if(!SO.game[m.game_id])SO.game[m.game_id]=[];soMerge(SO.game[m.game_id],[m]);soPaint(m.game_id);
- if(!mine&&!SO.muted.includes(m.sender_id)){if(vw!="online")toast("💬 "+m.sender_name+": "+m.body.slice(0,60));else sfx("premove")}}
+ if(!mine&&!SO.muted.includes(m.sender_id)){if(vw!="online")toast("💬 "+m.sender_name+": "+(typeof gifUrl=="function"&&gifUrl(m.body)?"sent a GIF":m.body.slice(0,60)));else sfx("premove")}}
 function soNavBadge(){const b=document.querySelector('#top nav [data-v="chat"]');if(!b)return;let e=b.querySelector(".navb");
  if(!SO.unread){if(e)e.remove();return}if(!e){e=document.createElement("em");e.className="navb";b.appendChild(e)}e.textContent=SO.unread>9?"9+":SO.unread}
 function soMsgHTML(m){const me=ON.user&&m.sender_id==ON.user.id,mu=SO.muted.includes(m.sender_id)&&!me;
  if(mu)return'<div class="cm mu cmm"><small>Message from a muted player</small></div>';
  return'<div class="cm'+(me?" me":"")+'"><div class="cmh">'+(m.sender_id&&!me?'<button class="lnk hop" data-pu="'+m.sender_id+'">'+esc(m.sender_name)+"</button>":"<b>"+esc(me?"You":m.sender_name)+"</b>")+(m.sender_kind=="guest"?' <i class="cmg">guest</i>':"")+
-  '<small>'+soTime(m.created_at)+"</small>"+(!me&&m.sender_id?'<button class="cmx" data-mute="'+m.sender_id+'" title="Mute this player (only for you)">🔇</button>':"")+'</div><div class="cmb">'+esc(m.body)+"</div></div>"}
+  '<small>'+soTime(m.created_at)+"</small>"+(!me&&m.sender_id?'<button class="cmx" data-mute="'+m.sender_id+'" title="Mute this player (only for you)">🔇</button>':"")+'</div><div class="cmb">'+(typeof gifUrl=="function"&&gifUrl(m.body)?gifImg(gifUrl(m.body)):esc(m.body))+"</div></div>"}
 function soChatHTML(key,ph){const guestLobby=key=="lobby"&&onIsGuest();
  return'<div class="chat" data-chat="'+key+'"><div class="chl" aria-live="polite"></div>'+
   (guestLobby?'<div class="chno">Create an account to post in the live chat. <button class="lnk" style="margin:0" onclick="auLeaveGuest(\'register\')">Create account</button></div>':
-  '<form class="chf"><input class="inp" maxlength="300" autocomplete="off" placeholder="'+esc(ph||"Write a message…")+'" aria-label="Chat message"><button class="btn" type="submit" title="Send">➤</button></form>')+'<small class="cherr" role="alert"></small></div>'}
+  (typeof gifPickerHTML=="function"?gifPickerHTML():"")+'<form class="chf"><button type="button" class="gifb" data-gifopen title="Send a GIF" aria-label="Send a GIF">GIF</button><input class="inp" maxlength="300" autocomplete="off" placeholder="'+esc(ph||"Write a message…")+'" aria-label="Chat message"><button class="btn" type="submit" title="Send">➤</button></form>')+'<small class="cherr" role="alert"></small></div>'}
 function soPaint(key){const arr=key=="lobby"?SO.lob:SO.game[key]||[];
  document.querySelectorAll('.chat[data-chat="'+key+'"] .chl').forEach(l=>{const atEnd=l.scrollHeight-l.scrollTop-l.clientHeight<60;
   l.innerHTML=arr.length?arr.map(soMsgHTML).join(""):'<p class="mu chempty">'+(key=="lobby"?"No messages yet — say hi to everyone online 👋":"Chat with your opponent here. Be nice! ♟")+"</p>";if(atEnd||!l.dataset.init){l.scrollTop=l.scrollHeight;l.dataset.init=1}})}
-async function soSend(form){const box=form.closest(".chat"),key=box.dataset.chat,inp=form.querySelector("input"),err=box.querySelector(".cherr"),body=inp.value.trim();if(!body)return;
+async function soSend(form,gif){const box=form.closest(".chat"),key=box.dataset.chat,inp=form.querySelector("input"),err=box.querySelector(".cherr"),body=gif||inp.value.trim();if(!body)return;
  const btn=form.querySelector("button");btn.disabled=true;err.textContent="";
  const{data,error}=await ON.sb.from("chat_messages").insert({game_id:key=="lobby"?null:key,body}).select("id,game_id,sender_id,sender_name,sender_kind,body,created_at").single();btn.disabled=false;
  if(error){err.textContent=/too fast|Create an account|300|empty/i.test(error.message)?error.message:/row-level|permission/i.test(error.message)?"You can’t post here.":"Couldn’t send — check your connection.";return}
- inp.value="";inp.focus();soIncoming(data)}
+ if(!gif){inp.value="";inp.focus()}soIncoming(data)}
 document.addEventListener("submit",e=>{const f=e.target.closest(".chf");if(!f)return;e.preventDefault();soSend(f)});
 document.addEventListener("click",e=>{const t=e.target;
  const mu=t.closest("[data-mute]");if(mu){const id=mu.dataset.mute;if(!SO.muted.includes(id))SO.muted.push(id);lsSet("chatmute",SO.muted);soRepaintAll();toast("🔇 Muted — you won’t see their messages");return}

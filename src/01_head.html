@@ -516,6 +516,13 @@ kbd{display:inline-block;min-width:20px;padding:2px 6px;border-radius:4px;backgr
 .sphd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.sphd h2{margin:0}
 .sprow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--bd)}.sprow .btn{grid-column:2;grid-row:1/3;margin:0;width:auto;padding:0 18px}.sprow .spvs,.sprow small{grid-column:1}
 .spvs{display:flex;flex-wrap:wrap;gap:4px 16px;font-weight:800}.spvs span{display:inline-flex;align-items:center;gap:4px}
+
+/* ---- GIFs in chat ---- */
+.gifb{flex:none;border:1px solid var(--bd);background:var(--pl);color:var(--tx);font:800 12px inherit;border-radius:8px;padding:0 10px;cursor:pointer}
+.cgif{display:block;max-width:min(220px,100%);max-height:170px;border-radius:8px;margin-top:2px;background:var(--pl)}
+.gifp{border:1px solid var(--bd);border-radius:10px;padding:8px;margin:6px 0;background:var(--pn);display:flex;flex-direction:column;gap:6px}.gifp[hidden]{display:none}.gifp .inp{margin:0}
+.gifr{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:4px;max-height:220px;overflow:auto}.gifr button{padding:0;border:0;background:none;cursor:pointer;border-radius:6px;overflow:hidden}.gifr .cgif{width:100%;height:90px;object-fit:cover;max-height:none;margin:0}
+.gifl{display:flex;gap:6px}.gifl .inp{flex:1;min-width:0;font-size:13px}.gifby{font-size:10px;color:var(--mu);text-align:right;font-weight:700}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="sdefs"><filter id="fWood" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".02 .45" numOctaves="3" seed="2" result="n"/><feColorMatrix in="n" values="0 0 0 0 .28 0 0 0 0 .14 0 0 0 0 .05 0 0 0 -1.4 .95" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="g2"/><feBlend in="g2" in2="SourceGraphic" mode="multiply"/></filter>
 <filter id="fMarble" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="4" seed="9" result="n"/><feColorMatrix in="n" values="0 0 0 0 .25 0 0 0 0 .27 0 0 0 0 .33 1 0 0 0 0" result="a"/><feComponentTransfer in="a" result="v"><feFuncA type="table" tableValues="0 0 0 0 .6 0 0 0 0 0"/></feComponentTransfer><feComposite in="v" in2="SourceAlpha" operator="in" result="v2"/><feBlend in="v2" in2="SourceGraphic" mode="multiply"/></filter>
