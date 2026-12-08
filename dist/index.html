@@ -963,7 +963,7 @@ function attachBoard(el,H){let ds=null,dg=null;
  el.addEventListener("contextmenu",e=>e.preventDefault());
  el.addEventListener("pointerdown",e=>{if(e.target.closest(".promo,[data-a],[data-pa],button"))return;const q=e.target.closest(".sq");if(!q)return;const s=q.dataset.s;
   if(e.button==2){ds={s,col:DCOL(e)};return}if(e.button!=0)return;
-  if(H.draw&&(H.draw.a.length||Object.keys(H.draw.c).length)){H.draw.a=[];H.draw.c={};}
+  if(H.draw&&(H.draw.a.length||Object.keys(H.draw.c).length)){H.draw.a=[];H.draw.c={};if(H.redraw)H.redraw()} // one left-click wipes the drawn arrows/circles, even when the click itself changes nothing else
   H.click(s);
   if(H.canDrag&&H.canDrag(s)){const pc=el.querySelector('[data-s="'+s+'"] .pc');if(!pc)return;const r=pc.getBoundingClientRect();
    dg={s,pc,x0:e.clientX,y0:e.clientY,cx:r.left+r.width/2,cy:r.top+r.height/2,on:false,hov:null};e.preventDefault()}});
@@ -2455,7 +2455,7 @@ async function mpSync(){if(!MP.g||!ON.user)return;
 /* ---------- state from the server ---------- */
 function mpSet(g,sn){if(!g)return;if(sn)MP.skew=Date.parse(sn)-Date.now();const o=MP.g,same=o&&o.id==g.id;
  if(same&&(g.ply<o.ply||(g.ply==o.ply&&Date.parse(g.updated_at)<Date.parse(o.updated_at))))return; // older than what we have
- if(!same){MP.g=g;MP.sel=null;MP.leg=[];MP.vp=null;MP.pend=null;MP.dr.a=[];MP.dr.c={};MP.flip=mpColor()=="b";MP.opOn=null;mpSub(g.id);mpPeople(g);mpRender();return}
+ if(!same){MP.g=g;MP.pmq=[];MP.psel=null;MP.sel=null;MP.leg=[];MP.vp=null;MP.pend=null;MP.dr.a=[];MP.dr.c={};MP.flip=mpColor()=="b";MP.opOn=null;mpSub(g.id);mpPeople(g);mpRender();return}
  MP.g=g;
  if(g.ply==o.ply+1){const u=g.moves[g.moves.length-1],t=new Chess(o.fen),r=t.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
   if(r&&MP.pend!==u){MP.anim=mvAnim(r);sfxMove(r,t)}MP.vp=null}
@@ -2466,14 +2466,14 @@ function mpSet(g,sn){if(!g)return;if(sn)MP.skew=Date.parse(sn)-Date.now();const 
  if(o.draw_offer==mpColor()&&!g.draw_offer&&g.status=="active"&&g.ply==o.ply)toast("Draw offer declined");
  if(g.rematch_offer==oc&&o.rematch_offer!=oc)toast("↻ Your opponent wants a rematch");
  if(o.rematch_offer==mpColor()&&!g.rematch_offer&&!g.rematch_id)toast("Rematch declined");
- if(o.status=="active"&&g.status!="active")mpEnded(g);
+ if(o.status=="active"&&g.status!="active"){mpClearPre();mpEnded(g)}
  if(g.rematch_id&&!o.rematch_id){toast("↻ Rematch starting…");mpOpenGame(g.rematch_id);return}
- mpRender()}
+ mpRender();if(MP.pmq.length&&mpCanMove())setTimeout(mpRunPre,40)}
 async function mpPeople(g){const ids=[g.white_id,g.black_id,g.creator_id].filter(Boolean);if(!ids.length)return;
  const{data}=await ON.sb.from("profiles").select("id,username,avatar,country,kind,player_stats(rating)").in("id",ids);
  (data||[]).forEach(p=>{const s=Array.isArray(p.player_stats)?p.player_stats[0]:p.player_stats;MP.ppl[p.id]={n:p.username,av:p.avatar,fl:p.country,k:p.kind,r:s?s.rating:null}});mpRender()}
 async function mpOpenGame(id){try{const d=await mpCall("sync",{game_id:id});if(d&&d.game&&(!MP.g||MP.g.id!=d.game.id))mpSet(d.game,d.server_now)}catch(e){toast(e.message)}}
-function mpLeave(){mpUnsub();MP.g=null;MP.pend=null;MP.vp=null;if(vw=="online")mpRender();mpLoadList()}
+function mpLeave(){mpUnsub();MP.g=null;MP.pmq=[];MP.psel=null;MP.pend=null;MP.vp=null;if(vw=="online")mpRender();mpLoadList()}
 
 /* ---------- Realtime: confirmed game rows + who is connected ---------- */
 function mpUnsub(){if(MP.ch){try{ON.sb.removeChannel(MP.ch)}catch(e){}MP.ch=null}}
@@ -2504,12 +2504,23 @@ function mpClaimHTML(){const g=MP.g;if(!mpLive()||g.time_base||MP.opOn!==false||
 function mpDispFen(){const g=MP.g;if(MP.vp!=null)return mpFenAt(MP.vp);return MP.pend?MP.optFen:g.fen}
 function mpFenAt(p){const g=MP.g,t=new Chess(g.start_fen);for(let i=0;i<p&&i<g.moves.length;i++){const u=g.moves[i];t.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})}return t.fen()}
 const mpCanMove=()=>mpLive()&&MP.vp==null&&!MP.pend&&mpTurn()==mpColor();
-function mpClick(s){if(!mpCanMove()){if(MP.vp!=null){MP.vp=null;mpRender()}return}const t=new Chess(MP.g.fen),m=MP.leg.filter(x=>x.to==s);
- if(MP.sel&&m.length)return mpTry(m);const p=t.get(s);if(p&&p.color==mpColor()&&MP.sel!=s){MP.sel=s;MP.leg=t.moves({square:s,verbose:true})}else{MP.sel=null;MP.leg=[]}mpRender()}
+/* ---------- premoves: queue up to 5 moves while waiting; each is played the moment it
+   becomes your turn, if it is legal then (otherwise the whole queue is cancelled). ---------- */
+MP.pmq=[];MP.psel=null;
+const mpCanPre=()=>mpLive()&&MP.vp==null&&!!mpColor()&&(!!MP.pend||mpTurn()!=mpColor());
+function mpOwnSq(s){const p=new Chess(mpDispFen()).get(s);return(p&&p.color==mpColor())||MP.pmq.some(x=>x.to==s)}
+function mpAddPre(f,t){if(f==t||MP.pmq.length>=5)return;MP.pmq.push({from:f,to:t});sfx("premove")}
+function mpClearPre(){if(!MP.pmq.length&&!MP.psel)return false;MP.pmq=[];MP.psel=null;return true}
+function mpPreClick(s){if(MP.psel&&s!=MP.psel){mpAddPre(MP.psel,s);MP.psel=null}else if(MP.psel==s)MP.psel=null;else if(mpOwnSq(s))MP.psel=s;else mpClearPre();mpRender()}
+function mpRunPre(){const p=MP.pmq.shift();MP.psel=null;if(!p||!mpCanMove()){MP.pmq=[];return mpRender()}
+ const m=new Chess(MP.g.fen).moves({verbose:true}).filter(x=>x.from==p.from&&x.to==p.to);
+ if(!m.length){MP.pmq=[];sfx("illegal");return mpRender()}mpPlay(m.find(x=>!x.promotion||x.promotion=="q"))}
+function mpClick(s){if(!mpCanMove()){if(mpCanPre())return mpPreClick(s);if(MP.vp!=null){MP.vp=null;mpRender()}return}const t=new Chess(MP.g.fen),m=MP.leg.filter(x=>x.to==s);
+ MP.psel=null;if(MP.sel&&m.length)return mpTry(m);const p=t.get(s);if(p&&p.color==mpColor()&&MP.sel!=s){MP.sel=s;MP.leg=t.moves({square:s,verbose:true})}else{MP.sel=null;MP.leg=[]}mpRender()}
 function mpTry(m,nan){if(m[0].promotion)return promoPick(mpEl("onb"),m[0].to,m[0].color,MP.flip,t=>{if(!t){MP.sel=null;MP.leg=[];return mpRender()}mpPlay(m.find(x=>x.promotion==t),nan)});mpPlay(m[0],nan)}
 async function mpPlay(mv,nan){const g=MP.g,t=new Chess(g.fen),r=t.move({from:mv.from,to:mv.to,promotion:mv.promotion});if(!r)return;
  const u=r.from+r.to+(r.promotion||"");MP.pend=u;MP.optFen=t.fen();MP.optLm={from:r.from,to:r.to};MP.sel=null;MP.leg=[];MP.anim=nan?null:mvAnim(r);sfxMove(r,t);mpRender();
- try{await mpCall("move",{game_id:g.id,ply:g.ply,uci:u})}catch(e){if(MP.pend==u){MP.pend=null;mpRender()}if(e.code!="stale")toast("⚠ "+e.message)}}
+ try{await mpCall("move",{game_id:g.id,ply:g.ply,uci:u})}catch(e){MP.pmq=[];if(MP.pend==u){MP.pend=null;mpRender()}if(e.code!="stale")toast("⚠ "+e.message)}}
 
 /* ---------- game end ---------- */
 function mpEnded(g){const res=mpRes(g);if(g.status=="finished"){sfxEnd(g.reason=="checkmate"?"mate":g.reason=="stalemate"?"stalemate":"over",res);mpArchive(g);histAfterGame()}
@@ -2556,8 +2567,8 @@ function mpNavDot(){const b=document.querySelector('#top nav [data-v="online"]')
 
 /* ---------- rendering ---------- */
 function mpOpen(){if(!MP.inited){MP.inited=true;attachBoard(mpEl("onb"),{click:mpClick,draw:MP.dr,redraw:()=>mpRender(),
-  canDrag:s=>{if(!mpCanMove())return false;const p=new Chess(MP.g.fen).get(s);return!!p&&p.color==mpColor()},
-  drop:(f,s)=>{if(!mpCanMove())return;const m=new Chess(MP.g.fen).moves({square:f,verbose:true}).filter(x=>x.to==s);if(!m.length){MP.sel=null;MP.leg=[];return mpRender()}mpTry(m,true)}})}
+  canDrag:s=>{if(!mpCanMove())return mpCanPre()&&new Chess(mpDispFen()).get(s)!=null&&mpOwnSq(s);const p=new Chess(MP.g.fen).get(s);return!!p&&p.color==mpColor()},
+  drop:(f,s)=>{if(!mpCanMove()){if(mpCanPre()){mpAddPre(f,s);MP.psel=null;mpRender()}return}const m=new Chess(MP.g.fen).moves({square:f,verbose:true}).filter(x=>x.to==s);if(!m.length){MP.sel=null;MP.leg=[];return mpRender()}mpTry(m,true)}})}
  if(typeof viewIn=="function")viewIn(mpEl("onlob"));mpRender();if(ON.user){mpLoadList();histRecent()}}
 function mpBar(c,X){const g=MP.g,id=g&&(c=="w"?g.white_id:g.black_id),p=id&&MP.ppl[id],nm=g?(c=="w"?g.white_name:g.black_name):null,me=c==mpColor();
  const name=nm||(g&&g.status=="waiting"?"Waiting for opponent…":c=="w"?"White":"Black");
@@ -2566,16 +2577,16 @@ function mpBar(c,X){const g=MP.g,id=g&&(c=="w"?g.white_id:g.black_id),p=id&&MP.p
  return avHTML(p?p.av:(nm?"🙂":"⌛"))+'<div class="pi"><div class="pn"><b>'+esc(name)+"</b>"+(me?' <span class="mu">(you)</span>':"")+tag+(p&&p.fl?flagHTML(p.fl):"")+dot+"</div>"+(g&&X&&g.status!="waiting"?'<div class="cp">'+capHTML(X,c,g.start_fen||SFEN)+"</div>":"")+"</div>"+(g&&g.time_base?'<span class="clk" id="mpclk'+c+'"></span>':"")}
 /* Only touch the DOM when the markup really changed: rebuilding the side panel on every
    update reset the move list's scroll position and made it jump after each move. */
-function mpSet(el,h){if(!el||el._mpH===h&&el.innerHTML!=="")return false;el._mpH=h;el.innerHTML=h;return true}
+function mpPut(el,h){if(!el||el._mpH===h&&el.innerHTML!=="")return false;el._mpH=h;el.innerHTML=h;return true}
 function mpRender(){if(vw!="online"){mpNavDot();return}const g=MP.g,el=mpEl("onb");if(!el)return;
  const lob=!g||!ON.user;mpEl("onl").classList.toggle("lob",lob);
  if(lob){const f=document.activeElement&&document.activeElement.id=="mpcode",cv=f?document.activeElement.value:null;mpEl("onlob").innerHTML=mpLobbyHTML();
   if(f){const i=mpEl("mpcode");i.value=cv;i.focus()}mpNavDot();return}
  const F=g?mpDispFen():SFEN,t=new Chess(F),A=MP.anim;MP.anim=null;
  let lm=null;if(g){if(MP.pend&&MP.vp==null)lm=MP.optLm;else{const n=MP.vp==null?g.moves.length:MP.vp,u=n?g.moves[n-1]:null;if(u)lm={from:u.slice(0,2),to:u.slice(2,4)}}}
- el.innerHTML=boardHTML({B:t.board(),flip:MP.flip,lm,sel:MP.sel,dots:MP.sel?MP.leg:[],hl:MP.dr.c,ck:ckSq(t)})+arrowSVG(MP.dr.a,MP.flip);doAnim(A,"onb",MP.flip);
- const top=MP.flip?"w":"b";mpSet(mpEl("mpt"),mpBar(top,t));mpSet(mpEl("mpb"),mpBar(top=="w"?"b":"w",t));
- const ov=mpEl("mpmv"),osc=ov?ov.scrollTop:0;if(mpSet(mpEl("onls"),mpPanel())){const mv=mpEl("mpmv");if(mv){mv.scrollTop=osc;scrollCur(mv)}}mpTick();mpNavDot();if(typeof soGameChat=="function")soGameChat()}
+ el.innerHTML=boardHTML({B:t.board(),flip:MP.flip,lm,sel:MP.sel||MP.psel,dots:MP.sel?MP.leg:[],pm:MP.pmq.flatMap(p=>[p.from,p.to]),hl:MP.dr.c,ck:ckSq(t)})+arrowSVG(MP.dr.a,MP.flip);doAnim(A,"onb",MP.flip);
+ const top=MP.flip?"w":"b";mpPut(mpEl("mpt"),mpBar(top,t));mpPut(mpEl("mpb"),mpBar(top=="w"?"b":"w",t));
+ const ov=mpEl("mpmv"),osc=ov?ov.scrollTop:0;if(mpPut(mpEl("onls"),mpPanel())){const mv=mpEl("mpmv");if(mv){mv.scrollTop=osc;scrollCur(mv)}}mpTick();mpNavDot();if(typeof soGameChat=="function")soGameChat()}
 function mpPanel(){const g=MP.g,h='<div class="hd"><span>🌐</span>Online'+(g?' <small class="mu" style="margin-left:auto;font-size:13px">'+mpTcText(g)+"</small>":"")+"</div>";
  if(g.status=="waiting")return h+mpWaitHTML();
  return h+mpGameHTML()}
@@ -2627,6 +2638,7 @@ function mpPanelClick(e){const t=e.target,b=t.closest("[data-m]");if(t.closest("
 mpEl("onls").addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="mpcode"){e.preventDefault();mpAct("join")}});
 function mpNav(k){const n=MP.g.sans.length;let p=MP.vp==null?n:MP.vp;p=k=="s"?0:k=="e"?n:k=="-"?Math.max(0,p-1):Math.min(n,p+1);MP.vp=p>=n?null:p;MP.sel=null;MP.leg=[];mpRender()}
 addEventListener("keydown",e=>{if(vw!="online"||!MP.g||/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||"")||e.ctrlKey||e.metaKey)return;
+ if(e.key=="Escape"){mpClearPre();MP.sel=null;MP.leg=[];MP.dr.a=[];MP.dr.c={};return mpRender()}
  const k={ArrowLeft:"-",ArrowRight:"+",ArrowUp:"s",Home:"s",ArrowDown:"e",End:"e"}[e.key];if(k){e.preventDefault();mpNav(k)}else if(e.key=="f"||e.key=="F")mpAct("flip")});
 
 /* ---------- fairness: no engine while you play online ---------- */

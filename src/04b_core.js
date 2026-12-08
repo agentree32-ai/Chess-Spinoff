@@ -415,7 +415,7 @@ function attachBoard(el,H){let ds=null,dg=null;
  el.addEventListener("contextmenu",e=>e.preventDefault());
  el.addEventListener("pointerdown",e=>{if(e.target.closest(".promo,[data-a],[data-pa],button"))return;const q=e.target.closest(".sq");if(!q)return;const s=q.dataset.s;
   if(e.button==2){ds={s,col:DCOL(e)};return}if(e.button!=0)return;
-  if(H.draw&&(H.draw.a.length||Object.keys(H.draw.c).length)){H.draw.a=[];H.draw.c={};}
+  if(H.draw&&(H.draw.a.length||Object.keys(H.draw.c).length)){H.draw.a=[];H.draw.c={};if(H.redraw)H.redraw()} // one left-click wipes the drawn arrows/circles, even when the click itself changes nothing else
   H.click(s);
   if(H.canDrag&&H.canDrag(s)){const pc=el.querySelector('[data-s="'+s+'"] .pc');if(!pc)return;const r=pc.getBoundingClientRect();
    dg={s,pc,x0:e.clientX,y0:e.clientY,cx:r.left+r.width/2,cy:r.top+r.height/2,on:false,hov:null};e.preventDefault()}});
