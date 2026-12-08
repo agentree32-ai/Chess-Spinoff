@@ -1,0 +1,65 @@
+<header id="top"><b class="brand" data-v="home"><span>🤯</span> MateIQ</b><nav><button data-v="home">Home</button><button data-v="bots">Play</button><button data-v="online">Online</button><button data-v="chat">Chat</button><button data-v="puzzles">Puzzles</button><button data-v="learn">Academy</button><button data-v="analysis">Analysis</button><button data-v="archive">Archive</button></nav><button id="onlc" hidden aria-haspopup="dialog" title="Players online"></button><button id="chatbtn" hidden aria-haspopup="dialog" title="Live chat"></button><button id="acct" hidden aria-haspopup="menu" title="Account"></button><button class="hbtn" id="gear2" title="Settings" aria-label="Settings">⚙</button></header>
+<div id="auth" hidden role="dialog" aria-modal="true" aria-label="MateIQ account"></div>
+<div id="chpanel" class="topanel" hidden role="dialog" aria-label="Live chat"><div class="sohdr"><b>💬 Live chat</b><span class="chpa"><button class="sbtn" data-v="chat" title="Open the full chat page">Open full chat ↗</button><button class="sox" data-chx aria-label="Close">✕</button></span></div><div id="chpbody"></div></div>
+<div id="sopanel" class="topanel" hidden role="dialog" aria-label="Players online"><div class="sohdr"><b>👥 Players online</b><button class="sox" data-sot="close" aria-label="Close">✕</button></div><div id="sopeople"></div></div>
+<main id="home"></main>
+<div id="app" hidden>
+<div id="ev" hidden><div id="evw"></div><span id="evt"></span></div>
+<div id="mid"><button id="gear" class="tbtn" title="Settings" aria-label="Settings">⚙</button><button id="kbd" class="tbtn tb2" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">⌨</button>
+<div class="pl"><span id="tav"></span><div class="pi"><div class="pn" id="tnm"></div><div class="cp" id="tcp"></div></div><span class="clk" id="tclk" hidden></span></div>
+<div id="bd" class="bdx"></div>
+<div class="pl"><span id="bav"></span><div class="pi"><div class="pn" id="bnm"></div><div class="cp" id="bcp"></div></div><span class="clk" id="bclk" hidden></span></div>
+<div id="trb" hidden></div>
+</div>
+<aside id="gside">
+<div class="hd"><span>♞</span><b id="ghd">Play Bots</b></div>
+<div class="sec" id="setup"></div>
+<select id="lv" hidden></select><select id="cl" hidden><option value="w">White</option><option value="b">Black</option><option value="r">Random</option></select><button id="nw" hidden></button>
+<div class="sec" id="stb"><div id="st">Loading engine…</div><div id="opn"></div><div id="ev2"></div><button class="btn" id="rb" hidden>Game Review</button><button class="btn btn2" id="ng2" hidden>✚ New game</button></div>
+<div class="sec" id="sum"></div>
+<div id="mv"></div>
+<div class="ctl" id="nav"><button data-n="s" title="Start">⏮</button><button data-n="-" title="Previous">◀</button><button data-n="+" title="Next">▶</button><button data-n="e" title="End">⏭</button><button data-n="f" title="Flip">⇅</button><button data-n="a" title="Open in the analysis board">🔍</button><button data-n="x">Exit</button></div>
+<div class="sec" id="mc"></div>
+<div class="ctl" id="hn"><button data-h="s" title="First move">⏮</button><button data-h="-" title="Previous move">◀</button><button data-h="+" title="Next move">▶</button><button data-h="e" title="Back to the live game">⏭ Live</button></div>
+<div class="ctl wrap" id="cc"><button id="hint" title="Hint (H)">💡 Hint</button><button id="un" title="Takeback (Z)">⟲ Takeback</button><button id="ps" title="Pause (P)">⏸ Pause</button><button id="pk" title="Hold to see the pieces (B)">👁 Peek</button><button id="fp" title="Flip (F)">⇅ Flip</button><button id="rs">⚑ Resign</button></div>
+<details class="sec" id="cpm"><summary>⤷ Conditional premoves</summary><div id="cpml"></div></details>
+</aside></div>
+<div id="arc" hidden>
+<div id="arcm"><div id="aview" hidden><div id="aib"></div><div id="abd" class="bdx bdp"></div><div id="ait"></div>
+<div class="ctl" id="anav" style="padding:10px 0 0"><button data-an="s" title="First move">⏮</button><button data-an="-" title="Previous move">◀</button><button data-an="+" title="Next move">▶</button><button data-an="e" title="Last move">⏭</button></div>
+<div id="amv"></div></div><div id="aempty">Pick a game from your archive to replay it here.</div></div>
+<aside id="aside2"></aside>
+</div>
+<div id="pz" hidden>
+<div id="pzm">
+<div class="pl"><span class="av" id="pzav"></span><div><b id="pzt1"></b><div class="cp" id="pzt2"></div></div><span class="clk" id="pzclk" hidden></span></div>
+<div id="pbd" class="bdx bdp"></div>
+<div class="pl"><span class="av" id="pzav2"></span><div><b id="pzb1"></b><div class="cp" id="pzb2"></div></div></div>
+<div id="pzmsg"></div>
+</div>
+<aside id="pza"></aside>
+</div>
+<div id="ana" class="view" hidden>
+<div id="aev" class="evb"><div class="evw"></div><span class="evt"></span></div>
+<div class="bcol"><div id="anb" class="bdx bdp"></div><div id="anpal"></div>
+<div class="ctl" id="anv" style="padding:10px 0 0"><button data-av2="s" title="Start (↑)">⏮</button><button data-av2="-" title="Back (←)">◀</button><button data-av2="+" title="Forward (→)">▶</button><button data-av2="e" title="End (↓)">⏭</button><button data-av2="f" title="Flip (F)">⇅</button></div></div>
+<aside id="ans"></aside>
+</div>
+<div id="opx" class="view" hidden>
+<div class="bcol"><div id="opb" class="bdx bdp"></div>
+<div class="ctl" id="opv" style="padding:10px 0 0"><button data-ov="s" title="Start">⏮</button><button data-ov="-" title="Back">◀</button><button data-ov="f" title="Flip">⇅</button></div></div>
+<aside id="ops"></aside>
+</div>
+<div id="onl" class="view" hidden>
+<div id="onlob"></div>
+<div class="bcol"><div class="pl" id="mpt"></div><div id="onb" class="bdx bdp"></div><div class="pl" id="mpb"></div></div>
+<aside id="onside"><div id="onls"></div><div id="mpchat"></div></aside>
+</div>
+<main id="prof" class="pfv" hidden></main>
+<main id="chatv" class="pfv" hidden></main>
+<main id="learn" hidden></main><main id="tac" hidden></main>
+<main id="egt" hidden></main>
+<div id="set" hidden><div class="sh"><span>Settings</span><button class="hbtn" id="sx" aria-label="Close">✕</button></div><div id="setb"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script>

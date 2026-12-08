@@ -1,0 +1,10 @@
+# MateIQ is a static site: run build.ps1 locally, then deploy the dist folder.
+[build]
+  publish = "dist"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
