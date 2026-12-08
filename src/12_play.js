@@ -25,7 +25,7 @@ function playRootHTML(){
  const bot=typeof inProgress=="function"&&inProgress(),live=typeof mpLive=="function"&&mpLive(),wait=typeof MP!="undefined"&&MP.g&&MP.g.status=="waiting";
  const card=(k,ic,t,d,pts,badge)=>'<button class="fc plc" data-pl="'+k+'"><span class="ic">'+ic+"</span><b>"+t+"</b><small>"+d+"</small>"+
   '<ul class="plpts">'+pts.map(x=>"<li>"+x+"</li>").join("")+"</ul>"+(badge?'<span class="plbdg">'+badge+"</span>":"")+'<span class="plgo">Choose →</span></button>';
- return'<div class="plh"><h1>Play</h1><p class="sub">Choose how you want to play — the settings come on the next screen.</p></div><div class="plg">'+
+ return'<div class="plh"><h1>Play</h1><p class="sub">Choose how you want to play — the settings come on the next screen.</p>'+(typeof STF!="undefined"&&STF.set.featured&&STF.set.featured.text?'<p class="plfeat">⭐ '+esc(STF.set.featured.text)+"</p>":"")+'</div><div class="plg">'+
   card("solo","🤖","Solo play","Play against one of eleven bots, from beginner Martin to full-strength Stockfish.",["Pick the difficulty, colour and time control","Standard, opening, custom or Chess960 start","Optional horror creature: none, random or your pick"],bot?"● Game in progress":"")+
   card("online","🌐","Online play","Play a real person in real time. Every move is checked by the server.",["Create a private room and share the code","Join a friend’s room with their code","Clocks, draw offers and rematches"],live?"● Your game is live":wait?"● Waiting for your opponent":"")+
   card("watch","👀","Watch live games","Follow other players’ online games as they happen, move by move.",["See every live game except your own","Clocks, captured pieces and piece counts","Step back through the moves at any time"],"")+
@@ -34,7 +34,7 @@ function playRootHTML(){
 function playSpecialHTML(){
  const ok='<span class="plav on">✓ Solo</span>',no=t=>'<span class="plav">'+t+" · coming soon</span>";
  return'<div class="plh"><button class="lnk plback" data-pl="root">← All game modes</button><h1>✨ Special game modes</h1><p class="sub">Pick a mode to read its rules. Modes marked “coming soon” are being built and can’t be started yet.</p></div><div class="plm">'+
-  PL_MODES.map(m=>{const ready=m.solo||m.online;
+  PL_MODES.map(m=>{if(m.id=="960"&&typeof stFeat=="function"){m.solo=stFeat("chess960")}const ready=m.solo||m.online;
    return'<div class="plmc'+(ready?"":" soon")+'"><div class="plmh"><span class="ic">'+m.ic+"</span><div><b>"+m.t+'</b><div class="plavs">'+(m.solo?ok:no("Solo"))+(m.online?'<span class="plav on">✓ Online</span>':no("Online"))+"</div></div></div>"+
     "<p>"+m.d+"</p>"+(m.r.length?'<ul class="plpts">'+m.r.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"")+
     (m.solo?'<button class="btn" data-plm="'+m.id+'">Play '+m.t+" vs a bot</button>":'<button class="btn btn2" disabled>Coming soon</button>')+"</div>"}).join("")+"</div>"}

@@ -546,6 +546,54 @@ kbd{display:inline-block;min-width:20px;padding:2px 6px;border-radius:4px;backgr
 h1 .rbadge{font-size:12px;padding:4px 7px;vertical-align:4px}
 .stf h2{font-size:17px;margin:0 0 6px}
 .stfb{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.maint{position:fixed;inset:0;z-index:900;background:var(--bg);display:grid;place-items:center;text-align:center;padding:24px}.maint>div{max-width:440px}.maint h1{margin:6px 0}
+.maintbar{position:sticky;top:0;z-index:60;background:#b4521a;color:#fff;text-align:center;font:600 13px/1.3 inherit;padding:6px 10px}.maintbar .lnk{color:#fff;text-decoration:underline}
+.annb{display:flex;align-items:center;gap:10px;justify-content:center;padding:8px 14px;font-weight:600;font-size:14px;color:#fff}.annb span{flex:1;text-align:center}.annb .sbtn{background:rgba(0,0,0,.2);color:#fff;border:0}
+.an-info{background:#2f6fb3}.an-warning{background:#b07a12}.an-danger{background:#b3261e}
+.cmsys{border-left:3px solid #c2368f;background:rgba(194,54,143,.09);border-radius:8px}
+.plfeat{display:inline-block;margin:6px 0 0;padding:6px 12px;border-radius:999px;background:rgba(129,182,76,.16);font-weight:600;font-size:14px}
+.btn.bdang,.sbtn.bdang{background:#b3261e;color:#fff;border-color:#b3261e}
+.admdlg{max-width:440px;width:calc(100vw - 32px);text-align:left;display:flex;flex-direction:column;gap:6px}.admdlg label{font-size:13px;font-weight:600;margin-top:4px}.admdlg .inp{width:100%;box-sizing:border-box}.admdlg .cherr{color:#e06a5f;min-height:1em}
+.admdlg .admpw{display:block;margin-top:8px;font-size:20px;letter-spacing:.08em;user-select:all;padding:8px;background:var(--pl);border-radius:8px;text-align:center}
+.admchk{display:flex!important;align-items:center;gap:6px;font-weight:500!important;cursor:pointer;margin:3px 0}.admchk input{accent-color:#81b64c}
+.admw{max-width:1180px;margin:0 auto;padding:18px 16px 60px;display:flex;flex-direction:column;gap:14px}.admbody{display:flex;flex-direction:column;gap:14px}
+.admh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.admh h1{margin:0;font-size:24px}
+.admst{font-weight:700;font-size:13px;padding:5px 11px;border-radius:999px}.admst.ok{background:rgba(129,182,76,.18);color:#81b64c}.admst.warn{background:rgba(224,140,40,.2);color:#e08c28}
+.admtabs{display:flex;gap:4px;overflow-x:auto;background:var(--pn);border-radius:12px;padding:5px;scrollbar-width:thin}.admtabs button{flex:none;border:0;background:none;color:var(--mu);font:600 14px inherit;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.admtabs button:hover{color:var(--tx);background:var(--pl)}.admtabs button.on{background:#81b64c;color:#fff}
+.admload{height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,#81b64c,transparent);background-size:50% 100%;animation:admld 1s linear infinite}@keyframes admld{from{background-position:-50% 0}to{background-position:150% 0}}
+.admcards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.admcards.admsm{grid-template-columns:repeat(6,1fr)}
+.admcard{background:var(--pn);border:0;border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;color:var(--tx);text-align:left;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.15);font:inherit}
+.admcard span{font-size:20px}.admcard b{font-size:28px;line-height:1.1}.admcard small{color:var(--mu);font-size:12.5px}.admcards.admsm .admcard b{font-size:20px}.admcard:hover{outline:2px solid #81b64c}
+.admh2{margin:8px 0 0;font-size:17px}.admh3{margin:18px 0 8px;font-size:15px}
+.admsecs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.admsec{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:30px 1fr;gap:0 8px;text-align:left;color:var(--tx);text-decoration:none;cursor:pointer;font:inherit}
+.admsec span{grid-row:span 2;font-size:22px}.admsec small{color:var(--mu);font-size:12.5px}.admsec:hover:not([disabled]){border-color:#81b64c}.admsec[disabled]{opacity:.45;cursor:default}
+.admsearch{display:flex;gap:8px;flex-wrap:wrap}.admsearch .inp{flex:1;min-width:160px}
+.admrows{display:flex;flex-direction:column;gap:4px;margin-top:12px}.admrow{display:flex;align-items:center;gap:10px;border:0;background:var(--pl);border-radius:10px;padding:8px 10px;color:var(--tx);cursor:pointer;text-align:left;font:inherit;flex-wrap:wrap}
+.admrow:hover{outline:2px solid #81b64c}.admrn{display:flex;flex-direction:column;flex:1;min-width:140px}.admrn small{color:var(--mu)}
+.admtag{display:inline-block;font-style:normal;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--pl);margin:2px 4px 2px 0}.admtag.bad{background:rgba(179,38,30,.2);color:#e06a5f}.admtag.warn{background:rgba(224,140,40,.18);color:#e08c28}
+.admuh{display:flex;gap:12px;align-items:flex-start}.admuh h2{flex-wrap:wrap}.admid{font-family:ui-monospace,monospace;font-size:11px}
+.admkv{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0;font-size:14px}.admsx{margin:8px 0}
+.admacts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.admacts .sbtn.on{outline:2px solid #81b64c}
+.admlist{display:flex;flex-direction:column;gap:6px}.admlist>div{background:var(--pl);border-radius:8px;padding:6px 10px}.admlist p{margin:2px 0 0;white-space:pre-wrap}
+.admtbl{overflow-x:auto;margin-top:8px}.admtbl table{width:100%;border-collapse:collapse;font-size:13.5px}.admtbl th{text-align:left;color:var(--mu);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+.admtbl td{padding:7px 8px;border-bottom:1px solid var(--bd);vertical-align:top}.admtbl tr.admbad td{background:rgba(179,38,30,.08)}.admgo{white-space:nowrap}.admgo .sbtn{margin:0 3px 3px 0}
+.adml{font-weight:700;color:inherit}.admnote{font-size:13px}
+.admspec{margin-top:10px;padding:8px 10px;background:var(--pl);border-radius:8px}
+.admwords{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.admwords span{background:var(--pl);border-radius:999px;padding:4px 6px 4px 11px;font-size:13px}
+.admmsgs{display:flex;flex-direction:column;max-height:520px;overflow-y:auto;margin-top:8px}.admmsg{display:grid;grid-template-columns:22px auto auto 1fr auto auto;gap:6px;align-items:center;padding:5px 4px;border-bottom:1px solid var(--bd);font-size:13.5px}
+.admmb{overflow-wrap:anywhere}
+.admrep{border:1px solid var(--bd);border-left:4px solid #e08c28;border-radius:10px;padding:10px 12px;margin-top:10px}.admrep.st-escalated{border-left-color:#b3261e}.admrep.st-closed{border-left-color:var(--bd);opacity:.8}
+.admreph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.admrep p{margin:6px 0}.admrep blockquote{margin:6px 0;padding:6px 10px;background:var(--pl);border-radius:8px}
+.admroles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}.admrole{background:var(--pl);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.admpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 10px;margin:10px 0}.admpgrid code{font-size:12.5px}.admchk.fromrole code{font-weight:700}
+.admform{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:10px 0}.admform label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.admperms{columns:2;font-size:13px}.admperms li{break-inside:avoid;margin-bottom:4px}
+#adminv .olc label{display:block;margin:8px 0 4px;font-size:13px;font-weight:600}#adminv .olc textarea.inp,#adminv .olc select.inp,#adminv .olc input.inp{width:100%;box-sizing:border-box}#adminv .admsearch .inp{width:auto}#adminv .olc .btn{margin-top:10px}#adminv .admsearch .btn{margin-top:0}
+@media(max-width:760px){.admcards{grid-template-columns:repeat(2,1fr)}.admcards.admsm{grid-template-columns:repeat(3,1fr)}.admperms{columns:1}.admmsg{grid-template-columns:22px 1fr auto auto}.admmsg>small{display:none}.admmb{grid-column:2/-1}}
+.admw>*,.admbody>*{flex:none}.admcard{min-width:0;overflow-wrap:anywhere}#adminv .btn{width:auto;display:inline-block;padding:9px 18px;font-size:15px}#adminv .admsearch .btn{flex:none}
+#adminv .lnk.adml,#adminv .admwords .lnk,#adminv .admrep .lnk{margin:0;padding:0;font-size:inherit;color:inherit;vertical-align:baseline}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="sdefs"><filter id="fWood" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".02 .45" numOctaves="3" seed="2" result="n"/><feColorMatrix in="n" values="0 0 0 0 .28 0 0 0 0 .14 0 0 0 0 .05 0 0 0 -1.4 .95" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="g2"/><feBlend in="g2" in2="SourceGraphic" mode="multiply"/></filter>
 <filter id="fMarble" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="4" seed="9" result="n"/><feColorMatrix in="n" values="0 0 0 0 .25 0 0 0 0 .27 0 0 0 0 .33 1 0 0 0 0" result="a"/><feComponentTransfer in="a" result="v"><feFuncA type="table" tableValues="0 0 0 0 .6 0 0 0 0 0"/></feComponentTransfer><feComposite in="v" in2="SourceAlpha" operator="in" result="v2"/><feBlend in="v2" in2="SourceGraphic" mode="multiply"/></filter>
@@ -625,6 +673,7 @@ h1 .rbadge{font-size:12px;padding:4px 7px;vertical-align:4px}
 <aside id="onside"><div id="onls"></div><div id="mpchat"></div></aside>
 </div>
 <main id="playv" hidden></main>
+<main id="adminv" class="pfv" hidden></main>
 <div id="watchv" class="view" hidden><div id="wlist"></div><div class="bcol"><div class="pl" id="wpt"></div><div id="wbd" class="bdx bdp"></div><div class="pl" id="wpb"></div></div><aside id="wside"></aside></div>
 <main id="prof" class="pfv" hidden></main>
 <main id="chatv" class="pfv" hidden></main>
@@ -1149,7 +1198,7 @@ onlineInit();
 
 /* ===================== ONLINE · ACCOUNTS (welcome, log in, sign up, guest) ===================== */
 const auEl=id=>document.getElementById(id);
-const SITE_URL=/^https?:$/.test(location.protocol)?location.origin+location.pathname:"https://mateiq.netlify.app/";
+const SITE_URL=/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/admin\/?$/,""):"https://mateiq.netlify.app/";
 const GUEST_NOTE="Guest mode: Your account information, game history and progress will not be permanently saved. Create an account to keep your progress.";
 const AU={scr:"",tab:"email",msg:"",ok:"",busy:false,next:"",had:false,first:true,email:"",hashErr:"",hashType:"",unT:0,synced:""};
 // Read confirmation / recovery results from the link before Supabase tidies the address bar.
@@ -1272,11 +1321,11 @@ function acctMenu(open){let m=auEl("amenu");if(!open){if(m)m.remove();return}if(
  m=document.createElement("div");m.id="amenu";m.setAttribute("role","menu");const g=onIsGuest(),p=ON.profile;
  m.innerHTML='<div class="amh"><b>'+esc(p?p.username:"Account")+"</b><small>"+esc(kindLabel())+(ON.user&&ON.user.email&&p&&p.kind=="email"?" · "+esc(ON.user.email):"")+"</small></div>"+
   (g?'<p class="adisc" style="margin:0 0 6px">'+GUEST_NOTE+'</p><button data-am="register">✚ Create account</button><button data-am="login">↪ Log in to an account</button><button data-am="prof">📊 My games</button><button data-am="set">⚙ Settings</button><button data-am="fb">💡 Suggestions &amp; bugs</button><button data-am="leave">⎋ Leave guest mode</button>':
-  '<button data-am="prof">📊 My profile &amp; games</button><button data-am="set">⚙ Settings</button><button data-am="fb">💡 Suggestions &amp; bugs</button>'+(p&&p.kind!="guest"?'<button data-am="pw">🔑 Change password</button>':"")+'<button data-am="switch">⇄ Switch account</button><button data-am="out">⎋ Log out</button>');
+  (typeof stIsStaff=="function"&&stIsStaff()?'<button data-am="admin">🛡 Admin dashboard</button>':"")+'<button data-am="prof">📊 My profile &amp; games</button><button data-am="set">⚙ Settings</button><button data-am="fb">💡 Suggestions &amp; bugs</button>'+(p&&p.kind!="guest"?'<button data-am="pw">🔑 Change password</button>':"")+'<button data-am="switch">⇄ Switch account</button><button data-am="out">⎋ Log out</button>');
  document.body.appendChild(m)}
 auEl("acct").onclick=e=>{e.stopPropagation();if(!ON.user)return auShow(ON.off?"welcome":"login");acctMenu(true)};
 document.addEventListener("click",e=>{const m=auEl("amenu");if(!m)return;const b=e.target.closest("[data-am]");if(!b&&e.target.closest("#amenu"))return;acctMenu(false);if(!b)return;acctAct(b.dataset.am)});
-function acctAct(k){if(k=="set")return openSet(true);if(k=="prof")return profOpen();if(k=="fb")return fbOpen();if(k=="pw")return auShow("chgpw");if(k=="switch")return auSignOut("login");if(k=="out")return auSignOut("welcome");
+function acctAct(k){if(k=="admin")return show("admin");if(k=="set")return openSet(true);if(k=="prof")return profOpen();if(k=="fb")return fbOpen();if(k=="pw")return auShow("chgpw");if(k=="switch")return auSignOut("login");if(k=="out")return auSignOut("welcome");
  if(k=="register"||k=="login")return auLeaveGuest(k);if(k=="leave")return auLeaveGuest("welcome")}
 addEventListener("keydown",e=>{if(e.key=="Escape"){acctMenu(false);if(AU.scr=="chgpw")auShow("")}});
 
@@ -2046,7 +2095,8 @@ function crMoveAny(ch,s){if(s.indexOf("⇄")>=0){const q=s.match(/([a-h][1-8]).*
 /* ===================== UI: setup, intro, panel, board effects (bot games) ===================== */
 function creNew(choice){if(!choice||choice=="none")return null;const id=CRE[choice]?choice:CRE_IDS[Math.random()*CRE_IDS.length|0];
  return{id,seed:(Math.random()*4294967296)>>>0,random:!CRE[choice],rev:{w:3,b:3},ann:-1}}
-function creSetupHTML(){const v=GS.cre||"none",pick=v!="none"&&v!="random";
+function creSetupHTML(){if(typeof stFeat=="function"&&!stFeat("creatures"))return'<label>Horror creature</label><small class="hlp">Horror creatures are switched off right now.</small>';
+ const v=GS.cre||"none",pick=v!="none"&&v!="random";
  const chip=(k,t)=>'<button data-crc="'+k+'" class="'+((k=="pick"?pick:v==k)?"on":"")+'">'+t+"</button>";
  let h='<label>Horror creature</label><div class="chips c0">'+chip("none","None")+chip("random","🎲 Random")+chip("pick","Choose…")+"</div>";
  if(v=="random")h+='<small class="hlp">One of the six creatures joins at random. You’ll see its rules before the first move.</small>';
@@ -2059,7 +2109,7 @@ function creIntro(c){const d=CRE[c.id];if(!d)return;const o=document.createEleme
  o.innerHTML='<div class="zpc wide"><div class="crbig">'+d.ic+"</div><h2>"+(c.random?"A creature has joined: ":"")+d.n+'</h2><p class="mu">'+d.tag+'</p><ul class="crr">'+d.rules.map(x=>"<li>"+x+"</li>").join("")+'</ul><button class="btn">I’m ready</button></div>';
  o.onclick=e=>{if(e.target==o||e.target.closest(".btn"))o.remove()};document.body.appendChild(o)}
 // called by newGame
-function creStart(o){const c=!o.trainer&&!o.fen&&!o.imp?creNew(GS.cre=="pick"?"random":GS.cre):null;GM.cre=c;g.cre=c;g._fx=null;GM.swapMode=false;GM.swapSel=null;GM.revUntil=0;if(c)creIntro(c)}
+function creStart(o){const c=!o.trainer&&!o.fen&&!o.imp&&(typeof stFeat!="function"||stFeat("creatures"))?creNew(GS.cre=="pick"?"random":GS.cre):null;GM.cre=c;g.cre=c;g._fx=null;GM.swapMode=false;GM.swapSel=null;GM.revUntil=0;if(c)creIntro(c)}
 // the creature state for what is on the board right now (live position, or a move being browsed)
 function creNow(){if(!GM.cre||RV)return null;const i=hv==null?g.H.length:hv;if(i==g.H.length)return{x:g.creCtx(),fx:g.creFx(),live:true};
  const ch=new Chess(g.fens()[i]);return{x:crCtx(GM.cre,i,ch,g.H.slice(0,i).map(h=>h.r),()=>g.fens(),()=>ch.moves({verbose:true})),live:false,get fx(){return creFx(this.x)}}}
@@ -2461,12 +2511,12 @@ function zPop(title,sub){if(!CF.pzp)return;const o=document.createElement("div")
  o.onclick=e=>{const b=e.target.closest("[data-zp]");if(b)close(b.dataset.zp)}}
 
 /* ===================== NAVIGATION, HOME, DAILY CHALLENGES ===================== */
-const LEARN=["tactics","openings","endgames"];const VIEWS={learn:"learn",home:"home",play:"playv",watch:"watchv",bots:"app",online:"onl",profile:"prof",chat:"chatv",puzzles:"pz",archive:"arc",analysis:"ana",openings:"opx",tactics:"tac",endgames:"egt"};
+const LEARN=["tactics","openings","endgames"];const VIEWS={learn:"learn",home:"home",play:"playv",admin:"adminv",watch:"watchv",bots:"app",online:"onl",profile:"prof",chat:"chatv",puzzles:"pz",archive:"arc",analysis:"ana",openings:"opx",tactics:"tac",endgames:"egt"};
 function show(v){const prev=vw;vw=v;Object.entries(VIEWS).forEach(([k,id])=>{const el=$(id);if(el)el.hidden=k!=v});
  if(v!="puzzles")zStop();if(prev=="analysis"&&v!="analysis")ecancel("ana");if(prev=="openings"&&v!="openings")ecancel("opx");
  document.querySelectorAll("#top nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v||(b.dataset.v=="learn"&&LEARN.includes(v))||(b.dataset.v=="play"&&["bots","online","watch"].includes(v))));if(v=="learn")learnOpen();
  {const ob=document.querySelector("#top nav .on");if(ob&&ob.scrollIntoView)ob.scrollIntoView({block:"nearest",inline:"nearest"})}
- if(v=="home")buildHome();if(v=="play"&&typeof playOpen=="function")playOpen();if(v=="watch"&&typeof watchOpen=="function")watchOpen();if(v=="archive")arcOpen();if(v=="puzzles")zOpen();
+ if(v=="home")buildHome();if(v=="play"&&typeof playOpen=="function")playOpen();if(v=="watch"&&typeof watchOpen=="function")watchOpen();if(v=="admin"&&typeof adminOpen=="function")adminOpen();if(v=="archive")arcOpen();if(v=="puzzles")zOpen();
  if(v=="bots"){if(!engStarted){engStarted=true;initEngine()}buildSetup();if(prev!="bots"&&inProgress())setTimeout(()=>askGame(false),120);render()}
  if(v=="online"&&typeof mpOpen=="function")mpOpen();if(v=="profile"&&typeof profOpenView=="function")profOpenView();if(v=="chat"&&typeof chatOpen=="function")chatOpen();
  if(v=="analysis")anaOpen();if(v=="openings")opxOpen();if(v=="tactics")tacOpen();if(v=="endgames")egtOpen();scrollTo(0,0)}
@@ -2745,7 +2795,7 @@ const mpLive=()=>!!(MP.g&&MP.g.status=="active"&&mpColor());
 const mpTurn=()=>MP.g?MP.g.fen.split(" ")[1]:"w";
 const mpInvite=c=>SITE_URL+"?join="+c;
 function mpTcText(g){if(!g.time_base)return"No clock";const m=g.time_base/60;return(m>=1?m+" min":g.time_base+" s")+(g.time_inc?" | "+g.time_inc+" s":"")}
-const MP_REASON={checkmate:"by checkmate",resign:"by resignation",timeout:"on time",stalemate:"by stalemate",agreement:"by agreement",repetition:"by threefold repetition",insufficient:"— insufficient material",fifty:"by the 50-move rule",abandoned:"— opponent left the game",aborted:"",cancelled:""};
+const MP_REASON={staff:"— decided by MateIQ staff",checkmate:"by checkmate",resign:"by resignation",timeout:"on time",stalemate:"by stalemate",agreement:"by agreement",repetition:"by threefold repetition",insufficient:"— insufficient material",fifty:"by the 50-move rule",abandoned:"— opponent left the game",aborted:"",cancelled:""};
 function mpRes(g){const c=mpColor();if(!g.result)return null;return g.result=="1/2-1/2"?"d":(g.result=="1-0")==(c=="w")?"w":"l"}
 function mpResultText(g){if(g.status=="aborted")return g.reason=="cancelled"?"Invitation cancelled":"Game aborted";const r=mpRes(g),why=MP_REASON[g.reason]||"";
  if(!mpColor())return(g.result=="1-0"?"White won":g.result=="0-1"?"Black won":"Draw")+" "+why;return(r=="w"?"You won":r=="l"?"You lost":"Draw")+" "+why}
@@ -2846,7 +2896,8 @@ function mpArchive(g){if(MP.saved[g.id]||g.status!="finished")return;if(arcFromO
 /* ---------- actions ---------- */
 async function mpAct(k,el){if(MP.busy&&k!="close")return;const g=MP.g;MP.busy=true;
  try{
-  if(k=="create"){const[b,i]=MP.tc.split(",").map(Number);await mpCall("create",{color:MP.col,base:b||null,inc:i||0,creature:MP.cre})}
+  if(k=="create"){const[b,i]=MP.tc.split(",").map(Number);await mpCall("create",{color:MP.col,base:b||null,inc:i||0,creature:typeof stFeat=="function"&&!stFeat("creatures")?"none":MP.cre})}
+  else if(k=="report"){const o=mpColor()=="w"?"b":"w";stReport({target:o=="w"?g.white_id:g.black_id,game:g.id,name:o=="w"?g.white_name:g.black_name,kind:"behaviour"})}
   else if(k=="crswap"){MP.sw={on:!MP.sw.on,sel:null};MP.sel=null;MP.leg=[];mpRender()}
   else if(k=="crrev"){const r=mpRev();if(r.n>0&&!(r.until>Date.now())){r.n--;r.until=Date.now()+3000;mpRender();setTimeout(mpRender,3050)}}
   else if(k=="join"){const c=(mpEl("mpcode").value||"").trim();if(!c){mpMsg("Enter the 6-character code your friend sent you.");return}await mpJoin(c)}
@@ -2910,7 +2961,7 @@ function mpPanel(){const g=MP.g,h='<div class="hd"><span>🌐</span>Online'+(g?'
 const MP_TCN={"0,0":["∞","Casual","No clock"],"60,0":["1 min","Bullet",""],"180,2":["3 | 2","Blitz",""],"300,0":["5 min","Blitz",""],"600,0":["10 min","Rapid",""],"900,10":["15 | 10","Rapid",""],"1800,0":["30 min","Classical",""]};
 function mpLobbyHTML(){
  const hero='<div class="olh"><div class="olic">🌐</div><div><h1>Play online</h1><p>Challenge a friend in real time. Share a code or a link — every move is checked by the server.</p></div>'+
-  (ON.user&&ON.profile?'<div class="olme">'+avHTML(P.av,P.img)+'<div><b>'+esc(ON.profile.username)+"</b><small>"+(myRating()!=null?"Rating "+myRating():onIsGuest()?"Guest · unrated":"Unrated")+"</small></div></div>":"")+"</div>";
+  (typeof stFeat=="function"&&!stFeat("online")?'<p class="annb an-warning" style="border-radius:10px">🔌 Online play is switched off right now'+(stIsStaff()?" (staff can still create games)":"")+".</p>":"")+(ON.user&&ON.profile?'<div class="olme">'+avHTML(P.av,P.img)+'<div><b>'+esc(ON.profile.username)+"</b><small>"+(myRating()!=null?"Rating "+myRating():onIsGuest()?"Guest · unrated":"Unrated")+"</small></div></div>":"")+"</div>";
  if(!ON.user)return hero+'<div class="olc olcta"><div class="olbig">♞</div><h2>Log in to play online</h2><p class="mu">Create an account to get a rating and keep your game history — or jump straight in as a guest.</p><div class="olbtns"><button class="btn" data-m="login">Log in</button><button class="btn btn2" data-m="guest">Create account or play as guest</button></div></div>';
  const col=[["w",pcs("w","k","pc"),"White"],["r",'<span class="olrnd">'+pcs("w","k","pc")+pcs("b","k","pc")+"</span>","Random"],["b",pcs("b","k","pc"),"Black"]]
   .map(([v,i,l])=>'<button data-mcol="'+v+'" class="'+(MP.col==v?"on":"")+'" aria-pressed="'+(MP.col==v)+'">'+i+"<span>"+l+"</span></button>").join("");
@@ -2937,12 +2988,13 @@ function mpGameHTML(){const g=MP.g,c=mpColor(),oc=c=="w"?"b":"w",act=g.status=="
  s+='<div class="sec">'+pieceCountHTML(new Chess(mpDispFen()),MP.flip?"w":"b")+"</div>";
  s+='<div id="mpmv" class="mv mpmv">'+(g.sans.length?mlist(g.sans.map(x=>({san:x})),g.start_fen,MP.vp==null?g.sans.length:MP.vp,"data-mp"):'<small class="mu" style="padding:12px;display:block">'+(c=="w"?"You have White — make the first move.":"Your opponent has White and moves first.")+"</small>")+"</div>";
  s+='<div class="ctl"><button data-mn="s" title="First move">⏮</button><button data-mn="-" title="Previous move">◀</button><button data-mn="+" title="Next move">▶</button><button data-mn="e" title="Live position">⏭</button><button data-m="flip" title="Flip board">⇅</button></div>';
- if(act&&c)s+='<div class="ctl wrap">'+(g.ply<2?'<button data-m="abort">✕ Abort</button>':'<button data-m="draw"'+(g.draw_offer?" disabled":"")+'>½ Offer draw</button>')+'<button data-m="resign">⚑ Resign</button></div>';
+ if(act&&c)s+='<div class="ctl wrap">'+(g.ply<2?'<button data-m="abort">✕ Abort</button>':'<button data-m="draw"'+(g.draw_offer?" disabled":"")+'>½ Offer draw</button>')+'<button data-m="resign">🏳 Resign</button></div>';
  if(!act){s+='<div class="sec">';
   if(g.status=="finished"&&c){if(g.rematch_offer==oc)s+='<p style="margin:0 0 4px"><b>↻ Your opponent wants a rematch</b></p><button class="btn" data-m="rematch">Accept rematch</button><button class="btn btn2" data-m="rno">Decline</button>';
    else if(g.rematch_offer==c)s+='<p class="mu" style="margin:0">Rematch offered — waiting for your opponent…</p>';else s+='<button class="btn" data-m="rematch">↻ Rematch</button>'}
   if(g.status=="finished"&&g.sans.length)s+='<button class="btn btn2" data-m="review">📈 Game Review</button><button class="btn btn2" data-m="analyse">🔍 Analyse on the board</button>';
   s+='<button class="btn btn2" data-m="lobby">✚ New online game</button></div>'}
+ if(c&&typeof stReport=="function")s+='<div class="ctl"><button data-m="report" title="Report your opponent to MateIQ staff">⚑ Report opponent</button></div>';
  return s}
 mpEl("onlob").addEventListener("click",e=>mpPanelClick(e));mpEl("onlob").addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="mpcode"){e.preventDefault();mpAct("join")}});
 mpEl("onlob").addEventListener("input",e=>{if(e.target.id=="mpcode"){const i=e.target,p=i.selectionStart;i.value=i.value.toUpperCase().replace(/[^A-Z0-9]/g,"");try{i.setSelectionRange(p,p)}catch(x){}}});
@@ -3013,7 +3065,7 @@ function mpCrePanelHTML(){const n=mpCreNow();if(!n)return"";const g=MP.g,me=mpCo
  return h+'<details class="crmore"><summary>Rules</summary><ul class="crr">'+d.rules.map(x=>"<li>"+x+"</li>").join("")+"</ul></details></div>"}
 function mpCreIntro(g){if(!g||!g.creature||MP.intro[g.id]||!CRE[g.creature])return;MP.intro[g.id]=1;creIntro({id:g.creature,random:g.creature_choice=="random"})}
 // lobby picker
-function mpCreLobbyHTML(){const v=MP.cre||"none",d=CRE[v];
+function mpCreLobbyHTML(){if(typeof stFeat=="function"&&!stFeat("creatures"))return"";const v=MP.cre||"none",d=CRE[v];
  const b=(k,t,st)=>'<button data-mcre="'+k+'" class="'+(v==k?"on":"")+'" aria-pressed="'+(v==k)+'"'+(st?' style="--cc:'+st+'"':"")+">"+t+"</button>";
  return'<div class="ollab">Horror creature</div><div class="olcre">'+b("none","None")+b("random","🎲 Random")+CRE_IDS.map(id=>b(id,CRE[id].ic+" "+CRE[id].n.replace("The ",""),CRE[id].col)).join("")+"</div>"+
   (d?'<div class="crd" style="--cc:'+d.col+'"><b>'+d.ic+" "+d.n+"</b><small>"+d.tag+'</small><ul class="crr">'+d.rules.map(x=>"<li>"+x+"</li>").join("")+"</ul></div>":"")+
@@ -3040,7 +3092,7 @@ const histColor=(g,u)=>g.white_id==u?"w":g.black_id==u?"b":null;
 function histRes(g,u){if(g.result=="1/2-1/2")return"d";return(g.result=="1-0")==(histColor(g,u)=="w")?"w":"l"}
 function histAgo(t){const s=(Date.now()-Date.parse(t))/1000;if(s<90)return"just now";const m=s/60;if(m<60)return Math.round(m)+" min ago";const h=m/60;if(h<24)return Math.round(h)+" h ago";const d=h/24;if(d<30)return Math.round(d)+" day"+(Math.round(d)==1?"":"s")+" ago";
  return new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}
-const H_REASON={checkmate:"Checkmate",resign:"Resignation",timeout:"On time",stalemate:"Stalemate",agreement:"Draw agreed",repetition:"Repetition",insufficient:"Insufficient material",fifty:"50-move rule",abandoned:"Opponent left"};
+const H_REASON={staff:"Staff decision",checkmate:"Checkmate",resign:"Resignation",timeout:"On time",stalemate:"Stalemate",agreement:"Draw agreed",repetition:"Repetition",insufficient:"Insufficient material",fifty:"50-move rule",abandoned:"Opponent left"};
 
 /* ---------- online game → local Game Archive (so replay, Game Review, PGN and analysis all work) ---------- */
 function arcFromOnline(g,me){if(!g||!g.sans||!g.sans.length||typeof arcGet!="function"||!me)return null;const id="on_"+g.id,a=arcGet(),old=a.find(x=>x.id==id);
@@ -3173,7 +3225,8 @@ function soIncoming(m){if(!m||!m.id)return;const mine=ON.user&&m.sender_id==ON.u
  if(!mine&&!SO.muted.includes(m.sender_id)){if(vw!="online")toast("💬 "+m.sender_name+": "+(typeof gifUrl=="function"&&gifUrl(m.body)?"sent a GIF":m.body.slice(0,60)));else sfx("premove")}}
 function soNavBadge(){const b=document.querySelector('#top nav [data-v="chat"]');if(!b)return;let e=b.querySelector(".navb");
  if(!SO.unread){if(e)e.remove();return}if(!e){e=document.createElement("em");e.className="navb";b.appendChild(e)}e.textContent=SO.unread>9?"9+":SO.unread}
-function soMsgHTML(m){const me=ON.user&&m.sender_id==ON.user.id,mu=SO.muted.includes(m.sender_id)&&!me;
+function soMsgHTML(m){if(m.sender_kind=="system")return'<div class="cm cmsys"><div class="cmh"><b>📢 MateIQ</b><small>'+soTime(m.created_at)+'</small>'+(typeof stCan=="function"&&!m.game_id&&stCan("chat.delete")?'<button class="cmx" data-sdel="'+m.id+'" title="Delete">🗑</button>':"")+'</div><div class="cmb">'+esc(String(m.body).replace(/^📢\s*/,""))+"</div></div>";
+ const me=ON.user&&m.sender_id==ON.user.id,mu=SO.muted.includes(m.sender_id)&&!me;
  if(mu)return'<div class="cm mu cmm"><small>Message from a muted player</small></div>';
  return'<div class="cm'+(me?" me":"")+'"><div class="cmh">'+(m.sender_id&&!me?'<button class="lnk hop" data-pu="'+m.sender_id+'">'+esc(m.sender_name)+"</button>":"<b>"+esc(me?"You":m.sender_name)+"</b>")+(m.sender_kind=="guest"?' <i class="cmg">guest</i>':"")+roleBadge(m.sender_role)+
   '<small>'+soTime(m.created_at)+"</small>"+staffMsgTools(m)+(!me&&m.sender_id?'<button class="cmx" data-mute="'+m.sender_id+'" title="Mute this player (only for you)">🔇</button>':"")+'</div><div class="cmb">'+(typeof gifUrl=="function"&&gifUrl(m.body)?gifImg(gifUrl(m.body)):esc(m.body))+"</div></div>"}
@@ -3187,7 +3240,7 @@ function soPaint(key){const arr=key=="lobby"?SO.lob:SO.game[key]||[];
 async function soSend(form,gif){const box=form.closest(".chat"),key=box.dataset.chat,inp=form.querySelector("input"),err=box.querySelector(".cherr"),body=gif||inp.value.trim();if(!body)return;
  const btn=form.querySelector("button");btn.disabled=true;err.textContent="";
  const{data,error}=await ON.sb.from("chat_messages").insert({game_id:key=="lobby"?null:key,body}).select("id,game_id,sender_id,sender_name,sender_kind,sender_role,body,created_at").single();btn.disabled=false;
- if(error){err.textContent=/too fast|Create an account|300|empty|muted/i.test(error.message)?error.message:/row-level|permission/i.test(error.message)?"You can’t post here.":"Couldn’t send — check your connection.";return}
+ if(error){err.textContent=/too fast|Create an account|characters|empty|muted|banned|locked|turned off|Slow mode|suspended/i.test(error.message)?error.message:/row-level|permission/i.test(error.message)?"You can’t post here.":"Couldn’t send — check your connection.";return}
  if(!gif){inp.value="";inp.focus()}soIncoming(data)}
 document.addEventListener("submit",e=>{const f=e.target.closest(".chf");if(!f)return;e.preventDefault();soSend(f)});
 document.addEventListener("click",e=>{const t=e.target;
@@ -3270,7 +3323,7 @@ function playRootHTML(){
  const bot=typeof inProgress=="function"&&inProgress(),live=typeof mpLive=="function"&&mpLive(),wait=typeof MP!="undefined"&&MP.g&&MP.g.status=="waiting";
  const card=(k,ic,t,d,pts,badge)=>'<button class="fc plc" data-pl="'+k+'"><span class="ic">'+ic+"</span><b>"+t+"</b><small>"+d+"</small>"+
   '<ul class="plpts">'+pts.map(x=>"<li>"+x+"</li>").join("")+"</ul>"+(badge?'<span class="plbdg">'+badge+"</span>":"")+'<span class="plgo">Choose →</span></button>';
- return'<div class="plh"><h1>Play</h1><p class="sub">Choose how you want to play — the settings come on the next screen.</p></div><div class="plg">'+
+ return'<div class="plh"><h1>Play</h1><p class="sub">Choose how you want to play — the settings come on the next screen.</p>'+(typeof STF!="undefined"&&STF.set.featured&&STF.set.featured.text?'<p class="plfeat">⭐ '+esc(STF.set.featured.text)+"</p>":"")+'</div><div class="plg">'+
   card("solo","🤖","Solo play","Play against one of eleven bots, from beginner Martin to full-strength Stockfish.",["Pick the difficulty, colour and time control","Standard, opening, custom or Chess960 start","Optional horror creature: none, random or your pick"],bot?"● Game in progress":"")+
   card("online","🌐","Online play","Play a real person in real time. Every move is checked by the server.",["Create a private room and share the code","Join a friend’s room with their code","Clocks, draw offers and rematches"],live?"● Your game is live":wait?"● Waiting for your opponent":"")+
   card("watch","👀","Watch live games","Follow other players’ online games as they happen, move by move.",["See every live game except your own","Clocks, captured pieces and piece counts","Step back through the moves at any time"],"")+
@@ -3279,7 +3332,7 @@ function playRootHTML(){
 function playSpecialHTML(){
  const ok='<span class="plav on">✓ Solo</span>',no=t=>'<span class="plav">'+t+" · coming soon</span>";
  return'<div class="plh"><button class="lnk plback" data-pl="root">← All game modes</button><h1>✨ Special game modes</h1><p class="sub">Pick a mode to read its rules. Modes marked “coming soon” are being built and can’t be started yet.</p></div><div class="plm">'+
-  PL_MODES.map(m=>{const ready=m.solo||m.online;
+  PL_MODES.map(m=>{if(m.id=="960"&&typeof stFeat=="function"){m.solo=stFeat("chess960")}const ready=m.solo||m.online;
    return'<div class="plmc'+(ready?"":" soon")+'"><div class="plmh"><span class="ic">'+m.ic+"</span><div><b>"+m.t+'</b><div class="plavs">'+(m.solo?ok:no("Solo"))+(m.online?'<span class="plav on">✓ Online</span>':no("Online"))+"</div></div></div>"+
     "<p>"+m.d+"</p>"+(m.r.length?'<ul class="plpts">'+m.r.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"")+
     (m.solo?'<button class="btn" data-plm="'+m.id+'">Play '+m.t+" vs a bot</button>":'<button class="btn btn2" disabled>Coming soon</button>')+"</div>"}).join("")+"</div>"}
@@ -3312,8 +3365,8 @@ async function spWatch(id){const{data,error}=await ON.sb.from("games").select("*
  if(error||!data)return toast("That game isn’t available any more");
  if(spMe()&&(data.white_id==spMe()||data.black_id==spMe())){toast("That’s your own game — opening it in Online");return show("online")}
  spUnsub();SP.g=data;SP.vp=null;SP.flip=false;SP.dr.a=[];SP.dr.c={};SP.at=Date.now();spPeople([data.white_id,data.black_id]);
- const ch=ON.sb.channel("watch-"+id);
- ch.on("postgres_changes",{event:"UPDATE",schema:"public",table:"games",filter:"id=eq."+id},p=>spApply(p.new)).subscribe(s=>{if(s=="SUBSCRIBED")spResync()});
+ const ch=ON.sb.channel("watch-"+id,{config:{presence:{key:spMe()||"anon"}}});   // presence: staff can see who is watching
+ ch.on("postgres_changes",{event:"UPDATE",schema:"public",table:"games",filter:"id=eq."+id},p=>spApply(p.new)).subscribe(s=>{if(s=="SUBSCRIBED"){spResync();try{ch.track({at:Date.now()})}catch(e){}}});
  SP.ch=ch;spRender()}
 async function spResync(){if(!SP.g)return;const{data}=await ON.sb.from("games").select("*").eq("id",SP.g.id).maybeSingle();if(data)spApply(data)}
 function spApply(n){const o=SP.g;if(!o||!n||n.id!=o.id||n.ply<o.ply)return;SP.g=n;SP.at=Date.now();
@@ -3410,49 +3463,440 @@ document.addEventListener("submit",e=>{const f=e.target.closest(".gifl");if(!f)r
  if(!u){err.textContent="That isn’t a GIPHY or Tenor GIF link.";return}err.textContent="";inp.value="";gifClose(box);soSend(box.querySelector(".chf"),"gif:"+u)});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){const p=e.target.closest&&e.target.closest(".gifp");if(p)p.hidden=true}});
 
-/* ===================== STAFF ROLES (Dev / Helper) =====================
-   profiles.role is 'dev', 'helper' or empty. Players can't change it: only a dev can (through the
-   database function staff_set_role) or the owner in Supabase. Every staff action below is checked
-   again by the database (migration 0009) and logged in private.staff_log — these buttons only call it. */
-const ROLES={dev:{t:"DEV",n:"Developer",r:2},helper:{t:"HELPER",n:"Helper",r:1}};
-const rankOf=r=>ROLES[r]?ROLES[r].r:0;
-const myRank=()=>rankOf(ON.profile&&ON.profile.role);
-function roleBadge(r){const d=ROLES[r];return d?' <i class="rbadge rb-'+r+'" title="MateIQ '+d.n+'">'+d.t+"</i>":""}
-// tools on a live-chat message (staff only; never in private game chats)
-function staffMsgTools(m){if(m.game_id||myRank()<1||!m.sender_id||!ON.user)return"";const me=m.sender_id==ON.user.id;
- if(!me&&rankOf(m.sender_role)>=myRank())return"";
- return'<button class="cmx" data-sdel="'+m.id+'" title="Delete this message for everyone (staff)">🗑</button>'+(me?"":'<button class="cmx" data-smute="'+m.sender_id+'" data-sname="'+esc(m.sender_name)+'" title="Chat-mute this player (staff)">⛔</button>')}
-// a message was deleted (by staff, or the nightly cleanup): drop it everywhere
+/* ===================== STAFF, MODERATION & PLATFORM SETTINGS (shared parts) =====================
+   Roles and permissions live in the database (migration 0011). Every staff action goes through the
+   Edge Function "admin-action", which checks the permission again on the server — the buttons here
+   only decide what to show. This file also applies the platform settings (maintenance, feature
+   switches, announcements) for everyone, shows staff notices to players and lets anyone report. */
+const STF={me:null,roles:{},set:{},sanc:null,ch:null,shown:{}};
+const ST_LEGACY={dev:{label:"Owner",color:"#c2368f",rank:100},helper:{label:"Helper",color:"#2f7fd6",rank:50}};
+const stRole=r=>STF.roles[r]||ST_LEGACY[r]||null;
+const rankOf=r=>{const d=stRole(r);return d?d.rank:0};
+const myRank=()=>STF.me?STF.me.rank||0:0;
+const stCan=p=>!!(STF.me&&(STF.me.owner||(STF.me.perms||[]).includes(p)));
+const stIsStaff=()=>myRank()>0;
+function roleBadge(r){const d=stRole(r);if(!d)return"";return' <i class="rbadge" style="background:'+esc(d.color||"#2f7fd6")+'" title="MateIQ '+esc(d.label)+'">'+esc(String(d.label).toUpperCase())+"</i>"}
+// feature switches (default: on)
+function stFeat(k){const f=STF.set.features||{};return f[k]!==false&&(k!="four_player"||!!f[k])}
+
+/* ---------- calling the server ---------- */
+async function admCall(action,args){if(!ON.sb||!ON.user)throw new Error("Please log in.");
+ const r=await ON.sb.functions.invoke("admin-action",{body:Object.assign({action},args||{})});
+ if(r.error){let j={};try{j=await r.error.context.json()}catch(e){}throw new Error(j.error||(r.error.name=="FunctionsFetchError"?"The staff server isn’t reachable — is the admin-action Edge Function deployed?":"Something went wrong."))}
+ return r.data}
+
+/* ---------- a small form dialog: resolves to the values, or null if cancelled ---------- */
+function admAsk(o){return new Promise(res=>{const d=document.createElement("div");d.className="zpop admask";
+ const F=(o.fields||[]).concat(o.reason?[{k:"reason",l:o.reason===true?"Reason (saved in the audit log)":o.reason,t:"textarea",req:o.reasonReq!==false}]:[]);
+ const fld=f=>{const id="aq_"+f.k,v=f.v==null?"":f.v;
+  if(f.t=="select")return'<label for="'+id+'">'+esc(f.l)+'</label><select class="inp" id="'+id+'">'+f.o.map(([a,b])=>'<option value="'+esc(a)+'"'+(String(a)==String(v)?" selected":"")+">"+esc(b)+"</option>").join("")+"</select>";
+  if(f.t=="check")return'<label class="admchk"><input type="checkbox" id="'+id+'"'+(v?" checked":"")+"> "+esc(f.l)+"</label>";
+  if(f.t=="textarea")return'<label for="'+id+'">'+esc(f.l)+'</label><textarea class="inp" id="'+id+'" rows="2" maxlength="'+(f.max||300)+'">'+esc(v)+"</textarea>";
+  return'<label for="'+id+'">'+esc(f.l)+'</label><input class="inp" id="'+id+'" type="'+(f.t||"text")+'" value="'+esc(v)+'"'+(f.max?' maxlength="'+f.max+'"':"")+">"};
+ d.innerHTML='<div class="zpc admdlg" role="dialog"><h2>'+esc(o.title)+"</h2>"+(o.text?'<p class="mu">'+o.text+"</p>":"")+F.map(fld).join("")+'<small class="cherr" role="alert"></small>'+
+  '<div class="crbtns"><button class="btn'+(o.danger?" bdang":"")+'" data-ok>'+esc(o.ok||"Confirm")+'</button><button class="btn btn2" data-no>Cancel</button></div></div>';
+ const done=v=>{d.remove();res(v)};
+ d.onclick=e=>{if(e.target==d||e.target.closest("[data-no]"))return done(null);if(!e.target.closest("[data-ok]"))return;
+  const out={};for(const f of F){const el=d.querySelector("#aq_"+f.k);out[f.k]=f.t=="check"?el.checked:el.value.trim();
+   if(f.req&&!out[f.k]){d.querySelector(".cherr").textContent="Please fill in: "+f.l;return}}
+  if(o.confirmWord&&String(out.confirm||"").toLowerCase()!=o.confirmWord.toLowerCase()){d.querySelector(".cherr").textContent="Type "+o.confirmWord+" to confirm.";return}
+  done(out)};
+ d.addEventListener("keydown",e=>{if(e.key=="Escape")done(null)});document.body.appendChild(d);const f=d.querySelector("input,select,textarea");if(f)f.focus()})}
+async function admDo(action,args,okMsg){try{const r=await admCall(action,args);if(okMsg)toast(okMsg);return r||{}}catch(e){toast("⚠ "+e.message);return null}}
+const MUTE_OPTS=[[10,"10 minutes"],[60,"1 hour"],[360,"6 hours"],[1440,"24 hours"],[4320,"3 days"],[10080,"7 days"]];
+async function stMute(uid,name){const perm=stCan("chat.ban");
+ const v=await admAsk({title:"⛔ Mute "+(name||"player")+" in chat",text:"They can’t post in any chat until it ends.",fields:[{k:"min",l:"How long",t:"select",o:MUTE_OPTS.concat(perm?[["perm","Permanently (chat ban)"]]:[]),v:60}],reason:true,ok:"Mute"});
+ if(!v)return;return admDo("user.mute",{id:uid,minutes:v.min=="perm"?0:+v.min,permanent:v.min=="perm",reason:v.reason},"⛔ "+(name||"Player")+" is muted")}
+async function stWarn(uid,name){const v=await admAsk({title:"⚠ Warn "+(name||"player"),text:"They see this message as a warning from MateIQ staff.",reason:"Warning message",ok:"Send warning"});
+ if(v)return admDo("user.warn",{id:uid,reason:v.reason},"⚠ Warning sent")}
+
+/* ---------- loading: settings for everyone, staff info + notices for signed-in players ---------- */
+async function stLoadSettings(){if(!ON.sb)return;const{data,error}=await ON.sb.from("app_settings").select("key,value");if(error)return;
+ (data||[]).forEach(r=>STF.set[r.key]=r.value);stApply()}
+async function stLoadMe(){STF.me=null;STF.sanc=null;if(!ON.sb)return;
+ const rr=await ON.sb.from("staff_roles").select("name,label,color,rank");if(!rr.error){STF.roles={};(rr.data||[]).forEach(r=>STF.roles[r.name]=r)}
+ if(!ON.user)return stApply();
+ const{data,error}=await ON.sb.rpc("my_staff");if(!error&&data)STF.me=data;
+ const s=await ON.sb.from("user_sanctions").select("*").eq("user_id",ON.user.id).maybeSingle();if(!s.error)STF.sanc=s.data;
+ const n=await ON.sb.from("user_notices").select("*").eq("user_id",ON.user.id).is("read_at",null).order("created_at",{ascending:true}).limit(10);
+ if(!n.error)(n.data||[]).forEach(stNotice);
+ stApply();if(typeof acctRender=="function")acctRender()}
+function stSub(){if(!ON.sb||STF.ch)return;
+ const c=ON.sb.channel("mateiq-settings").on("postgres_changes",{event:"*",schema:"public",table:"app_settings"},p=>{if(p.new&&p.new.key){STF.set[p.new.key]=p.new.value;stApply(p.new.key)}});
+ if(ON.user)c.on("postgres_changes",{event:"INSERT",schema:"public",table:"user_notices",filter:"user_id=eq."+ON.user.id},p=>stNotice(p.new));
+ c.subscribe();STF.ch=c}
+function stUnsub(){if(STF.ch){try{ON.sb.removeChannel(STF.ch)}catch(e){}STF.ch=null}}
+
+/* ---------- notices from staff ---------- */
+const ST_NIC={warning:"⚠",notice:"🛡",sanction:"⛔",logout:"🔒",kick:"🚪"};
+function stNotice(n){if(!n||STF.shown[n.id])return;STF.shown[n.id]=1;
+ if(n.kind=="kick"){toast(ST_NIC.kick+" "+n.body);
+  if(typeof MP!="undefined"&&MP.g&&n.game_id&&(MP.g.id==n.game_id||n.body.includes("restarted"))){if(n.body.includes("restarted"))mpOpenGame(n.game_id);else mpSync()}
+  if(typeof SP!="undefined"&&SP.g&&SP.g.id==n.game_id){spLeave()}
+  stRead(n);return}
+ const o=document.createElement("div");o.className="zpop stn";
+ o.innerHTML='<div class="zpc"><div class="crbig">'+(ST_NIC[n.kind]||"🛡")+"</div><h2>"+({warning:"A warning from MateIQ staff",sanction:"Moderation notice",logout:"You’re being logged out",notice:"A message from MateIQ staff"}[n.kind]||"Notice")+
+  '</h2><p>'+esc(n.body)+'</p><small class="mu">'+new Date(n.created_at).toLocaleString()+'</small><div class="crbtns"><button class="btn">OK</button></div></div>';
+ o.onclick=e=>{if(e.target.closest(".btn")){o.remove();stRead(n);if(n.kind=="logout")ON.sb.auth.signOut()}};document.body.appendChild(o);
+ if(n.kind=="logout"){stRead(n);setTimeout(()=>{if(ON.user)ON.sb.auth.signOut()},8000)}
+ if(n.kind=="sanction")ON.sb.from("user_sanctions").select("*").eq("user_id",ON.user.id).maybeSingle().then(r=>{if(!r.error)STF.sanc=r.data})}
+function stRead(n){if(ON.sb&&n.id)ON.sb.from("user_notices").update({read_at:new Date().toISOString()}).eq("id",n.id).then(()=>{},()=>{})}
+
+/* ---------- applying the platform settings ---------- */
+function stApply(k){const m=STF.set.maintenance||{},a=STF.set.announcement||{};
+ // maintenance: a full-screen notice for players, a thin bar for staff
+ let mo=document.getElementById("maint");
+ if(m.on&&!stIsStaff()){if(!mo){mo=document.createElement("div");mo.id="maint";document.body.appendChild(mo)}
+  mo.className="maint";mo.innerHTML='<div><div class="crbig">🛠</div><h1>Maintenance</h1><p>'+esc(m.msg||"MateIQ is being updated. Please come back in a few minutes.")+'</p><small class="mu">This page updates by itself when we’re back.</small><br><button class="lnk" onclick="this.closest(\'.maint\').remove();auShow(\'login\')">Staff log in</button></div>'}
+ else if(m.on){if(!mo){mo=document.createElement("div");mo.id="maint";document.body.appendChild(mo)}mo.className="maintbar";mo.innerHTML="🛠 Maintenance mode is ON — players see the maintenance screen. <button class=\"lnk\" data-v=\"admin\">Admin</button>"}
+ else if(mo)mo.remove();
+ // announcement banner (each announcement can be dismissed once)
+ let ab=document.getElementById("annb");const gone=lsGet("annx",0);
+ if(a.text&&a.id!=gone){if(!ab){ab=document.createElement("div");ab.id="annb";const top=document.getElementById("top");top.parentNode.insertBefore(ab,top.nextSibling)}
+  ab.className="annb an-"+(a.level||"info");ab.innerHTML="<span>📢 "+esc(a.text)+'</span><button class="sbtn" data-annx="'+a.id+'" aria-label="Dismiss">✕</button>'}
+ else if(ab)ab.remove();
+ // default time control for players who never picked one
+ const d=STF.set.defaults||{};if(d.tc&&typeof MP!="undefined"&&!(lsGet("mpset",{}).tc))MP.tc=d.tc;
+ if(k||true){if(vw=="play"&&typeof playRender=="function")playRender();if(vw=="online"&&typeof mpRender=="function"&&!(MP.g))mpRender();if(vw=="admin"&&typeof admRender=="function"&&k)admRender()}}
+document.addEventListener("click",e=>{const x=e.target.closest("[data-annx]");if(x){lsSet("annx",+x.dataset.annx);stApply()}});
+
+/* ---------- reporting (everyone) ---------- */
+const REP_KINDS=[["behaviour","Rude or abusive behaviour"],["chat","Offensive chat message"],["cheating","Cheating / engine use"],["username","Inappropriate username or picture"],["bug","A bug or technical problem"],["other","Something else"]];
+async function stReport(o){if(!ON.user)return auShow("login");
+ const v=await admAsk({title:"⚑ Report"+(o.name?" "+o.name:""),text:o.msg?"Message: “"+esc(o.msg.slice(0,140))+"”":"MateIQ staff will look at it. False reports can lead to a warning.",
+  fields:[{k:"kind",l:"What’s wrong?",t:"select",o:REP_KINDS,v:o.kind||(o.msg?"chat":"behaviour")},{k:"details",l:"Details (optional)",t:"textarea",max:500}],ok:"Send report"});
+ if(!v)return;const row={kind:v.kind,details:v.details||""};if(o.target)row.target_id=o.target;if(o.game)row.game_id=o.game;if(o.message)row.message_id=+o.message;
+ const{error}=await ON.sb.from("reports").insert(row);
+ if(error)return toast("⚠ "+(/report|yourself|message/i.test(error.message)?error.message:"Couldn’t send the report — has the 0011 migration been run?"));toast("✅ Thanks — your report was sent to MateIQ staff")}
+
+/* ---------- chat: tools on each message ---------- */
+function staffMsgTools(m){if(!ON.user||!m.sender_id)return"";const me=m.sender_id==ON.user.id;let h="";
+ if(!me)h+='<button class="cmx" data-rep="'+m.id+'" data-repu="'+m.sender_id+'" data-sname="'+esc(m.sender_name)+'" title="Report this message">⚑</button>';
+ if(m.game_id||!stIsStaff())return h;const lower=me||rankOf(m.sender_role)<myRank();if(!lower)return h;
+ if(stCan("chat.delete"))h+='<button class="cmx" data-sdel="'+m.id+'" title="Delete this message for everyone (staff)">🗑</button>';
+ if(!me&&stCan("chat.mute"))h+='<button class="cmx" data-smute="'+m.sender_id+'" data-sname="'+esc(m.sender_name)+'" title="Mute this player in chat (staff)">⛔</button>';
+ return h}
 function soRemoved(id){if(!id)return;const f=a=>{const i=a.findIndex(m=>m.id==id);if(i<0)return false;a.splice(i,1);return true};
  if(f(SO.lob))soPaint("lobby");Object.keys(SO.game).forEach(k=>{if(f(SO.game[k]))soPaint(k)})}
-const STAFF_MUTE=[[10,"10 min"],[60,"1 hour"],[1440,"24 hours"],[10080,"7 days"]];
-function staffMutePop(uid,name){const o=document.createElement("div");o.className="zpop";
- o.innerHTML='<div class="zpc"><h2>⛔ Chat-mute '+esc(name||"this player")+'</h2><p class="mu">They can’t post in any chat until the mute ends. Staff actions are logged.</p><div class="stfb">'+
-  STAFF_MUTE.map(([m,l])=>'<button class="btn btn2" data-mm="'+m+'">'+l+"</button>").join("")+'</div><button class="btn" data-mm="x">Cancel</button></div>';
- o.onclick=e=>{const b=e.target.closest("[data-mm]");if(e.target==o||(b&&b.dataset.mm=="x"))return o.remove();if(b){o.remove();staffMute(uid,+b.dataset.mm,name)}};document.body.appendChild(o)}
-async function staffMute(uid,min,name){const{error}=await ON.sb.rpc("staff_mute",{p_user:uid,p_minutes:min});if(error)return toast("⚠ "+error.message);
- toast(min?"⛔ "+(name||"Player")+" is muted for "+STAFF_MUTE.find(x=>x[0]==min)[1]:"✅ "+(name||"Player")+" can chat again");if(vw=="profile"&&HIST.p&&HIST.p.id==uid)profLoad(uid)}
-async function staffDel(id){if(!confirm("Delete this message for everyone?"))return;const{error}=await ON.sb.rpc("staff_delete_message",{p_id:+id});
- if(error)return toast("⚠ "+error.message);soRemoved(+id);toast("🗑 Message deleted")}
-async function staffRole(uid,role,name){if(!confirm(role?"Make "+name+" a "+ROLES[role].n+"?":"Remove "+name+"’s staff role?"))return;
- const{error}=await ON.sb.rpc("staff_set_role",{p_user:uid,p_role:role});if(error)return toast("⚠ "+error.message);toast("✅ Role updated");profLoad(uid)}
-// staff box on a profile page
-function staffProfHTML(p,own){const mr=myRank(),pr=rankOf(p.role),mu=p.chat_muted_until&&Date.parse(p.chat_muted_until)>Date.now();
- const until=mu?new Date(p.chat_muted_until).toLocaleString(undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
- if(own)return mr?'<section class="olc stf"><h2>🛡 Staff tools</h2><p class="mu" style="margin:0">'+(mr==2?"As a dev you can delete live-chat messages, chat-mute players and helpers, and give or remove roles from a player’s profile.":"As a helper you can delete live-chat messages and chat-mute players — from the chat (🗑 / ⛔) or from their profile.")+" Every action is logged.</p></section>":
-  mu?'<section class="olc stf"><p style="margin:0">⛔ You’re muted in chat until '+until+".</p></section>":"";
- if(!mr)return"";
- if(pr>=mr)return'<section class="olc stf"><p class="mu" style="margin:0">🛡 '+esc(p.username)+" is staff of your rank or higher.</p></section>";
- const nm=esc(p.username);let h='<section class="olc stf"><h2>🛡 Staff tools</h2><p class="mu">'+(mu?"⛔ Muted in chat until <b>"+until+"</b>.":"Not muted.")+'</p><div class="stfb">'+
-  '<button class="sbtn" data-stf="mute">⛔ Chat-mute…</button>'+(mu?'<button class="sbtn" data-stf="unmute">✅ Unmute</button>':"")+"</div>";
- if(mr==2)h+=p.kind=="guest"?'<p class="mu" style="margin:10px 0 0">Guests can’t get a role.</p>':
-  '<div class="stfb" style="margin-top:10px">'+(p.role!="helper"?'<button class="sbtn" data-stf="helper">Make helper</button>':"")+'<button class="sbtn" data-stf="dev">Make dev</button>'+(p.role?'<button class="sbtn" data-stf="none">Remove role</button>':"")+"</div>";
- return h+"</section>"}
+async function stDelMsg(id){const r=await admDo("chat.delete",{id:+id},"🗑 Message deleted");if(r&&r.deleted)r.deleted.forEach(soRemoved)}
+
+/* ---------- profile: report button + staff box ---------- */
+function staffProfHTML(p,own){if(!ON.user)return"";
+ if(own){let h="";if(stIsStaff())h+='<section class="olc stf"><h2>🛡 You are MateIQ '+esc((stRole(STF.me.role)||{}).label||"staff")+'</h2><p class="mu">'+(STF.me.suspended?"Your staff powers are suspended.":(STF.me.owner?"You have every permission.":(STF.me.perms||[]).length+" permissions."))+'</p><button class="btn" data-v="admin">Open the admin dashboard</button></section>';
+  const s=STF.sanc,lv=x=>x&&(/infinity/i.test(String(x))||Date.parse(x)>Date.now());
+  if(s&&lv(s.chat_muted_until))h+='<section class="olc stf"><p style="margin:0">⛔ '+(/infinity/i.test(String(s.chat_muted_until))?"You’re banned from chat.":"You’re muted in chat until "+new Date(s.chat_muted_until).toLocaleString()+".")+(s.mute_reason?" Reason: "+esc(s.mute_reason):"")+"</p></section>";
+  if(s&&lv(s.play_blocked_until))h+='<section class="olc stf"><p style="margin:0">🚫 You can’t start online games until '+(/infinity/i.test(String(s.play_blocked_until))?"further notice":new Date(s.play_blocked_until).toLocaleString())+"."+(s.play_reason?" Reason: "+esc(s.play_reason):"")+"</p></section>";
+  return h}
+ let h='<section class="olc stf"><div class="stfb" style="margin:0"><button class="sbtn" data-prep="'+p.id+'">⚑ Report '+esc(p.username)+"</button>";
+ if(stCan("users.view")&&rankOf(p.role)<myRank()){h+='<button class="sbtn" data-admu="'+p.id+'">🛡 Open in admin</button>';
+  if(stCan("warn.issue"))h+='<button class="sbtn" data-stw="'+p.id+'">⚠ Warn</button>';if(stCan("chat.mute"))h+='<button class="sbtn" data-stm="'+p.id+'">⛔ Mute</button>'}
+ return h+"</div></section>"}
+
 document.addEventListener("click",e=>{const t=e.target;
- const d=t.closest("[data-sdel]");if(d){e.stopPropagation();return staffDel(d.dataset.sdel)}
- const m=t.closest("[data-smute]");if(m){e.stopPropagation();return staffMutePop(m.dataset.smute,m.dataset.sname)}
- const s=t.closest("[data-stf]");if(s&&HIST.p){const k=s.dataset.stf,p=HIST.p;
-  if(k=="mute")staffMutePop(p.id,p.username);else if(k=="unmute")staffMute(p.id,0,p.username);else staffRole(p.id,k=="none"?null:k,p.username)}},true);
+ const d=t.closest("[data-sdel]");if(d){e.stopPropagation();return stDelMsg(d.dataset.sdel)}
+ const m=t.closest("[data-smute]");if(m){e.stopPropagation();return stMute(m.dataset.smute,m.dataset.sname)}
+ const r=t.closest("[data-rep]");if(r){e.stopPropagation();const box=r.closest(".cm"),body=box&&box.querySelector(".cmb");return stReport({target:r.dataset.repu,message:r.dataset.rep,name:r.dataset.sname,msg:body?body.textContent:""})}
+ const pr=t.closest("[data-prep]");if(pr&&HIST.p)return stReport({target:pr.dataset.prep,name:HIST.p.username});
+ const au=t.closest("[data-admu]");if(au){ADM.want={tab:"users",user:au.dataset.admu};return show("admin")}
+ const sw=t.closest("[data-stw]");if(sw&&HIST.p)return stWarn(sw.dataset.stw,HIST.p.username);
+ const sm=t.closest("[data-stm]");if(sm&&HIST.p)return stMute(sm.dataset.stm,HIST.p.username)},true);
+
+if(typeof onWatch=="function")onWatch(ev=>{stUnsub();stLoadSettings();stLoadMe().then(()=>{if(typeof soRepaintAll=="function")soRepaintAll()});if(ON.sb)stSub()});
+
+/* ===================== ADMIN DASHBOARD (/admin) =====================
+   Staff only. Each tab appears only with the matching permission, and every action is checked again
+   by the admin-action Edge Function — this page never decides anything on its own. */
+const ADM={tab:null,want:null,info:null,err:"",busy:false,d:{},user:null,q:"",res:null,rf:"open",sel:new Set(),specs:null,logF:"",ed:null,role:null};
+const ADM_TABS=[["dash","📊","Dashboard",null],["users","👥","Users","users.view"],["matches","♟","Matches","match.view"],["chat","💬","Chat","chat.delete"],
+ ["reports","⚑","Reports","reports.view"],["staff","🛡","Staff","staff.manage"],["log","📜","Audit log",null],["settings","⚙","Settings","settings.manage"]];
+const admOk=p=>!p||stCan(p);
+const admAgo=t=>t?histAgo(t):"—";
+const admTime=t=>t?new Date(t).toLocaleString(undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"—";
+const admForever=v=>v&&/infinity/i.test(String(v));
+const admLive=v=>v&&(admForever(v)||Date.parse(v)>Date.now());
+const admUntil=v=>admForever(v)?"permanently":"until "+admTime(v);
+const admU=(id,name,role)=>id?'<button class="lnk adml" data-au="'+id+'">'+esc(name||"?")+"</button>"+roleBadge(role):esc(name||"—");
+const admBtn=(k,label,perm,extra)=>admOk(perm)?'<button class="sbtn" data-ua="'+k+'"'+(extra||"")+">"+label+"</button>":"";
+const admSupa=()=>{try{return"https://supabase.com/dashboard/project/"+new URL(SB_URL).hostname.split(".")[0]}catch(e){return"https://supabase.com/dashboard"}};
+
+async function adminOpen(){const el=$("adminv");if(typeof viewIn=="function")viewIn(el);
+ if(!ON.user){el.innerHTML='<div class="pfw"><section class="olc olcta"><div class="olbig">🛡</div><h2>MateIQ Administration</h2><p class="mu">Log in with a staff account.</p><div class="olbtns"><button class="btn" onclick="auShow(\'login\')">Log in</button></div></section></div>';return}
+ if(!ADM.info){el.innerHTML='<div class="pfw"><section class="olc"><div class="mpspin"></div></section></div>';
+  try{ADM.info=await admCall("me");ADM.err=""}catch(e){ADM.err=e.message}}
+ if(!ADM.info){el.innerHTML='<div class="pfw"><section class="olc olcta"><div class="olbig">🔒</div><h2>Staff only</h2><p class="mu">'+esc(ADM.err||"This page is for MateIQ staff.")+'</p><button class="btn btn2" data-v="home">Back home</button></section></div>';return}
+ STF.me=Object.assign(STF.me||{},ADM.info.me);
+ const w=ADM.want;ADM.want=null;if(w&&w.tab)ADM.tab=w.tab;if(!ADM.tab||!admOk(ADM_TABS.find(t=>t[0]==ADM.tab)[3]))ADM.tab="dash";
+ admRender();await admLoad(ADM.tab);if(w&&w.user)admOpenUser(w.user)}
+async function admLoad(tab){ADM.busy=true;admRender();
+ try{
+  if(tab=="dash"&&stCan("analytics.view"))ADM.d.dash=await admCall("dashboard");
+  if(tab=="matches")ADM.d.games=(await admCall("matches.list")).games;
+  if(tab=="reports")ADM.d.reports=(await admCall("reports.list",{status:ADM.rf=="open"?null:ADM.rf})).reports;
+  if(tab=="staff")ADM.d.staff=await admCall("staff.list");
+  if(tab=="log")ADM.d.log=await admCall("log.list",{act:ADM.logF||undefined});
+  if(tab=="chat"){const{data}=await ON.sb.from("chat_messages").select("id,sender_id,sender_name,sender_kind,sender_role,body,created_at").is("game_id",null).order("created_at",{ascending:false}).limit(100);ADM.d.msgs=data||[];
+   if(stCan("chat.settings")){const f=await ON.sb.from("chat_filter").select("word").order("word");ADM.d.words=(f.data||[]).map(x=>x.word)}}
+ }catch(e){toast("⚠ "+e.message)}
+ ADM.busy=false;admRender()}
+
+function admRender(){const el=$("adminv");if(!el||vw!="admin"||!ADM.info)return;const me=ADM.info.me,r=stRole(me.role)||{};
+ const tabs=ADM_TABS.filter(t=>admOk(t[3])).map(([k,ic,l])=>'<button data-atab="'+k+'" class="'+(ADM.tab==k?"on":"")+'">'+ic+" "+l+"</button>").join("");
+ const m=STF.set.maintenance||{},sys=m.on?'<span class="admst warn">🛠 Maintenance on</span>':'<span class="admst ok">● System online</span>';
+ let body="";try{body=({dash:admDashHTML,users:admUsersHTML,matches:admMatchesHTML,chat:admChatHTML,reports:admReportsHTML,staff:admStaffHTML,log:admLogHTML,settings:admSettingsHTML})[ADM.tab]()}catch(e){body='<p class="zbad">'+esc(e.message)+"</p>";console.error(e)}
+ const sc=scrollY;el.innerHTML='<div class="admw"><div class="admh"><div><h1>🛡 MateIQ Administration</h1><small class="mu">Signed in as <b>'+esc(me.name)+"</b>"+roleBadge(me.role)+(me.suspended?" · <b>suspended</b>":"")+"</small></div>"+sys+"</div>"+
+  '<nav class="admtabs" role="tablist">'+tabs+"</nav>"+(ADM.busy?'<div class="admload"></div>':"")+'<div class="admbody">'+body+"</div></div>";scrollTo(0,sc)}
+
+/* ---------- dashboard ---------- */
+function admDashHTML(){const D=ADM.d.dash,s=D?D.stats:null,on=typeof soOnline=="function"?soOnline():[];
+ const staffOn=on.filter(p=>p.ro&&rankOf(p.ro)>0).length;
+ const card=(n,l,ic,tab)=>'<button class="admcard" '+(tab?'data-atab="'+tab+'"':"")+'><span>'+ic+"</span><b>"+(n==null?"—":n)+"</b><small>"+l+"</small></button>";
+ let h='<div class="admcards">'+card(on.length,"Online players","🟢","users")+card(s&&s.active_games,"Active matches","♟","matches")+card(s&&s.open_reports,"Pending reports"+(s&&s.escalated?" ("+s.escalated+" escalated)":""),"⚑","reports")+card(staffOn,"Staff online","🛡","staff")+"</div>";
+ if(s)h+='<div class="admcards admsm">'+card(s.users,"Registered players","👥")+card(s.new_users_7d,"New this week","✨")+card(s.active_24h,"Active in 24 h","📈")+card(s.games_24h,"Games in 24 h","🏁")+card(s.messages_24h,"Chat messages in 24 h","💬")+card(s.banned,"Suspended now","⛔")+"</div>";
+ else h+='<p class="mu">Platform numbers need the “analytics” permission.</p>';
+ const sec=[["users","👥","User management","Search, manage and moderate players","users.view"],["matches","♟","Match control","Monitor and intervene in matches","match.view"],["chat","💬","Chat management","Messages, mutes, locks, filters and announcements","chat.delete"],
+  ["staff","🛡","Staff management","Roles and permissions","staff.manage"],["reports","⚑","Reports","Investigate reported incidents","reports.view"],["log","📜","Audit logs","Every staff action, with reasons",null],["settings","⚙","Platform settings","Game modes, maintenance, ratings, defaults","settings.manage"]];
+ h+='<h2 class="admh2">Administration</h2><div class="admsecs">'+sec.map(([k,ic,t,d,p])=>'<button class="admsec" data-atab="'+k+'"'+(admOk(p)?"":" disabled")+"><span>"+ic+"</span><b>"+t+"</b><small>"+d+"</small></button>").join("")+
+  '<a class="admsec" href="'+admSupa()+'" target="_blank" rel="noopener"><span>🖥</span><b>Server &amp; backups ↗</b><small>Server logs, errors, database backups and restores are in the Supabase dashboard</small></a></div>';
+ if(D&&D.recent.length)h+='<h2 class="admh2">Recent staff actions</h2>'+admLogTable(D.recent);
+ return h}
+
+/* ---------- users ---------- */
+function admUsersHTML(){let h='<section class="olc"><form class="admsearch" data-af="search"><input class="inp" id="admq" placeholder="Username, player ID'+(stCan("users.view_private")?" or email":"")+'" value="'+esc(ADM.q)+'" autocomplete="off"><button class="btn">Search</button></form>';
+ if(ADM.res)h+=ADM.res.length?'<div class="admrows">'+ADM.res.map(u=>{const s=u.sanctions||{},st=u.player_stats||{};
+  return'<button class="admrow" data-au="'+u.id+'">'+avHTML(u.avatar,typeof profImg=="function"?profImg(u):"")+'<span class="admrn"><b>'+esc(u.username)+"</b>"+roleBadge(u.role)+(u.email?' <small class="mu">'+esc(u.email)+"</small>":"")+"<small>"+(u.kind=="guest"?"Guest":"Rating "+(st.rating||"—"))+" · seen "+admAgo(u.last_seen)+"</small></span>"+
+   (admLive(s.banned_until)?'<i class="admtag bad">suspended</i>':"")+(admLive(s.chat_muted_until)?'<i class="admtag warn">muted</i>':"")+(admLive(s.play_blocked_until)?'<i class="admtag warn">no online play</i>':"")+"</button>"}).join("")+"</div>":'<p class="mu">No players found.</p>';
+ h+="</section>";if(ADM.user)h+=admUserHTML();return h}
+async function admOpenUser(id){ADM.tab="users";ADM.user={loading:true};admRender();try{ADM.user=await admCall("users.get",{id})}catch(e){ADM.user=null;toast("⚠ "+e.message)}admRender();
+ const x=document.querySelector(".admuser");if(x)x.scrollIntoView({block:"start",behavior:"smooth"})}
+function admUserHTML(){const U=ADM.user;if(U.loading)return'<section class="olc admuser"><div class="mpspin"></div></section>';
+ const p=U.profile,s=U.sanctions||{},st=p.player_stats||{},a=U.auth,tr=rankOf(p.role),lower=tr<myRank()&&p.id!=ADM.info.me.id;
+ let h='<section class="olc admuser"><div class="admuh">'+avHTML(p.avatar,typeof profImg=="function"?profImg(p):"","big")+'<div><h2>'+esc(p.username)+roleBadge(p.role)+(p.country?" "+flagHTML(p.country):"")+'</h2><small class="mu">'+(p.kind=="guest"?"Guest":p.kind=="username"?"Username account":"Email account")+
+  " · joined "+admTime(p.created_at)+" · last seen "+admAgo(p.last_seen)+(a?"<br>"+(a.email&&!/@users\.mateiq\.invalid$/.test(a.email)?"✉ "+esc(a.email)+" · ":"")+"last login "+admTime(a.last_sign_in_at):"")+'</small><br><small class="mu admid" title="Player ID">ID '+esc(p.id)+'</small></div><button class="sbtn" data-ua="close" style="margin-left:auto">✕</button></div>';
+ h+='<div class="admkv"><span>Rating <b>'+(st.rating??"—")+"</b></span><span>Games <b>"+(st.games??0)+"</b> ("+(st.wins??0)+"W "+(st.draws??0)+"D "+(st.losses??0)+"L)</span>"+(p.bio?'<span class="mu">“'+esc(p.bio)+"”</span>":"")+"</div>";
+ const sx=[];if(admLive(s.banned_until))sx.push('<i class="admtag bad">⛔ Suspended '+admUntil(s.banned_until)+(s.ban_reason?" — "+esc(s.ban_reason):"")+"</i>");
+ if(admLive(s.chat_muted_until))sx.push('<i class="admtag warn">🔇 '+(admForever(s.chat_muted_until)?"Banned from chat":"Muted "+admUntil(s.chat_muted_until))+(s.mute_reason?" — "+esc(s.mute_reason):"")+"</i>");
+ if(admLive(s.play_blocked_until))sx.push('<i class="admtag warn">🚫 No online play '+admUntil(s.play_blocked_until)+(s.play_reason?" — "+esc(s.play_reason):"")+"</i>");
+ if(U.staff&&U.staff.suspended)sx.push('<i class="admtag bad">Staff powers suspended</i>');
+ h+=sx.length?'<div class="admsx">'+sx.join("")+"</div>":'<p class="mu" style="margin:6px 0">No active sanctions.</p>';
+ if(lower){h+='<div class="admacts">'+admBtn("warn","⚠ Warn","warn.issue")+(admLive(s.chat_muted_until)?admBtn("unmute","🔊 Unmute","chat.mute"):admBtn("mute","🔇 Mute","chat.mute"))+
+   admBtn("purge","🧹 Delete recent chat","chat.bulk_delete")+(admLive(s.banned_until)?admBtn("unban","✅ Lift suspension/ban",admForever(s.banned_until)?"ban.perm":"ban.lift"):admBtn("suspend","⏸ Suspend","ban.temp")+admBtn("ban","⛔ Ban permanently","ban.perm"))+
+   (admLive(s.play_blocked_until)?admBtn("unrestrict","▶ Allow online play","restrict.play"):admBtn("restrict","🚫 Block online play","restrict.play"))+
+   admBtn("logout","🔒 Log out everywhere","users.logout")+admBtn("reset","🔑 Reset login","users.reset_login")+admBtn("edit","✎ Edit profile","users.edit")+admBtn("rating","📈 Set rating","rating.adjust")+
+   admBtn("role","🛡 Staff role","staff.manage")+admBtn("delete","🗑 Delete account","users.delete",' class="sbtn bdang"')+"</div>"}
+ else if(p.id!=ADM.info.me.id)h+='<p class="mu">🛡 This player is staff of your rank or higher — you can view them but not act on them.</p>';
+ // notes
+ h+='<h3 class="admh3">Moderation notes <small class="mu">(staff only)</small></h3>'+(stCan("notes.write")?'<form class="admsearch" data-af="note"><input class="inp" id="admnote" maxlength="1000" placeholder="Add an internal note…"><button class="btn btn2">Add note</button></form>':"")+
+  (U.notes.length?'<div class="admlist">'+U.notes.map(n=>'<div><small class="mu">'+admTime(n.created_at)+" · "+esc(n.author_name||"staff")+"</small><p>"+esc(n.body)+"</p></div>").join("")+"</div>":'<p class="mu">No notes.</p>');
+ h+='<h3 class="admh3">Moderation history</h3>'+(U.history.length?admLogTable(U.history,true):'<p class="mu">Nothing yet.</p>');
+ if(U.reports_about)h+='<h3 class="admh3">Reports about this player</h3>'+(U.reports_about.length?U.reports_about.map(admRepHTML).join(""):'<p class="mu">None.</p>');
+ h+='<h3 class="admh3">Match history</h3>'+(U.games.length?'<div class="admtbl"><table><tr><th>When</th><th>White</th><th>Black</th><th>Result</th><th>Moves</th><th></th></tr>'+U.games.map(g=>"<tr><td>"+admTime(g.created_at)+"</td><td>"+admU(g.white_id,g.white_name)+"</td><td>"+admU(g.black_id,g.black_name)+"</td><td>"+
+  (g.status=="finished"?esc(g.result)+' <small class="mu">'+esc(H_REASON[g.reason]||g.reason||"")+"</small>":"<i>"+esc(g.status)+"</i>")+(g.rated?" · rated":"")+(g.creature?" · "+((CRE[g.creature]||{}).ic||""):"")+"</td><td>"+Math.ceil((g.ply||0)/2)+"</td><td>"+(g.status=="active"&&stCan("match.view")?'<button class="sbtn" data-ma="watch" data-g="'+g.id+'">👀</button>':"")+"</td></tr>").join("")+"</table></div>":'<p class="mu">No online games.</p>');
+ return h+"</section>"}
+const ADM_SUSP=[[60,"1 hour"],[360,"6 hours"],[1440,"24 hours"],[4320,"3 days"],[10080,"7 days"],[20160,"14 days"],[43200,"30 days"]];
+async function admUserAct(k){const U=ADM.user,p=U&&U.profile;if(!p)return;const id=p.id,n=p.username;let r=null;
+ if(k=="close"){ADM.user=null;return admRender()}
+ if(k=="warn")r=await stWarn(id,n);
+ if(k=="mute")r=await stMute(id,n);
+ if(k=="unmute"){const v=await admAsk({title:"🔊 Unmute "+n,reason:"Reason (optional)",reasonReq:false,ok:"Unmute"});if(v)r=await admDo("user.unmute",{id,reason:v.reason},"🔊 Unmuted")}
+ if(k=="purge"){const v=await admAsk({title:"🧹 Delete "+n+"’s recent live-chat messages",fields:[{k:"m",l:"From the last",t:"select",o:[[60,"hour"],[1440,"24 hours"],[10080,"7 days"]],v:60}],reason:"Reason (optional)",reasonReq:false,ok:"Delete"});
+  if(v){r=await admDo("chat.purge_user",{id,minutes:+v.m,reason:v.reason});if(r){toast("🧹 "+(r.deleted||[]).length+" messages deleted");(r.deleted||[]).forEach(soRemoved)}}}
+ if(k=="suspend"){const v=await admAsk({title:"⏸ Suspend "+n,text:"They are logged out, can’t log in until it ends, and their live games are cancelled.",fields:[{k:"m",l:"How long",t:"select",o:ADM_SUSP,v:1440}],reason:true,ok:"Suspend",danger:1});
+  if(v)r=await admDo("user.ban",{id,minutes:+v.m,reason:v.reason},"⏸ "+n+" is suspended")}
+ if(k=="ban"){const v=await admAsk({title:"⛔ Ban "+n+" permanently",text:"They are logged out and can’t log in again until a ban is lifted. Type their username to confirm.",fields:[{k:"confirm",l:"Username"}],confirmWord:n,reason:true,ok:"Ban permanently",danger:1});
+  if(v)r=await admDo("user.ban",{id,permanent:true,reason:v.reason},"⛔ "+n+" is banned")}
+ if(k=="unban"){const v=await admAsk({title:"✅ Lift "+n+"’s suspension",reason:true,ok:"Lift"});if(v)r=await admDo("user.unban",{id,reason:v.reason},"✅ Lifted")}
+ if(k=="restrict"){const v=await admAsk({title:"🚫 Block "+n+" from online play",text:"They can still finish games in progress, chat and play bots.",fields:[{k:"m",l:"How long",t:"select",o:ADM_SUSP.concat([[525600,"1 year"]]),v:1440}],reason:true,ok:"Block"});
+  if(v)r=await admDo("user.restrict_play",{id,minutes:+v.m,reason:v.reason},"🚫 Blocked from online play")}
+ if(k=="unrestrict"){const v=await admAsk({title:"▶ Allow "+n+" to play online again",reason:"Reason (optional)",reasonReq:false,ok:"Allow"});if(v)r=await admDo("user.restrict_play",{id,minutes:0,reason:v.reason||"lifted"},"▶ Allowed")}
+ if(k=="logout"){const v=await admAsk({title:"🔒 Log "+n+" out on every device",reason:true,ok:"Log out"});if(v)r=await admDo("user.logout",{id,reason:v.reason},"🔒 Logged out")}
+ if(k=="reset"){const v=await admAsk({title:"🔑 Reset "+n+"’s login",text:"Email accounts get a password-reset email. Username accounts get a one-time temporary password that you pass on to them privately.",reason:true,ok:"Reset"});
+  if(v){r=await admDo("user.reset_login",{id,reason:v.reason,site:SITE_URL});if(r&&r.method=="email")toast("🔑 Reset email sent");if(r&&r.password)await admAsk({title:"Temporary password for "+n,text:"Give this to the player privately. It is not shown again.<br><code class=\"admpw\">"+esc(r.password)+"</code>",ok:"Done"})}}
+ if(k=="edit"){const v=await admAsk({title:"✎ Edit "+n+"’s profile",fields:[{k:"username",l:"Username",v:n,max:20},{k:"bio",l:"Bio",t:"textarea",v:p.bio||"",max:200},{k:"pic",l:"Remove their profile picture",t:"check"}],reason:true,ok:"Save"});
+  if(v)r=await admDo("user.edit",{id,username:v.username!=n?v.username:undefined,bio:v.bio!=(p.bio||"")?v.bio:undefined,clear_picture:v.pic,reason:v.reason},"✎ Profile updated")}
+ if(k=="rating"){const v=await admAsk({title:"📈 Set "+n+"’s rating",text:"Use this to reverse fraudulent rating changes or reset a rating.",fields:[{k:"r",l:"New rating (100–3500)",t:"number",v:(p.player_stats||{}).rating||1200}],reason:true,ok:"Set rating"});
+  if(v)r=await admDo("user.rating",{id,rating:+v.r,reason:v.reason},"📈 Rating updated")}
+ if(k=="delete"){const v=await admAsk({title:"🗑 Delete "+n+"’s account",text:"This permanently deletes the account, profile and statistics. It cannot be undone. Type their username to confirm.",fields:[{k:"confirm",l:"Username"}],confirmWord:n,reason:true,ok:"Delete forever",danger:1});
+  if(v){r=await admDo("user.delete",{id,reason:v.reason,confirm:v.confirm},"🗑 Account deleted");if(r){ADM.user=null;ADM.res=(ADM.res||[]).filter(x=>x.id!=id);return admRender()}}}
+ if(k=="role"){ADM.tab="staff";await admLoad("staff");return admStaffEdit(id)}
+ if(r)admOpenUser(id)}
+
+/* ---------- matches ---------- */
+function admMatchesHTML(){const G=ADM.d.games;if(!G)return'<div class="mpspin"></div>';
+ const live=G.filter(g=>g.status=="active"),wait=G.filter(g=>g.status=="waiting");
+ const dur=g=>g.started_at?Math.max(0,Math.round((Date.now()-Date.parse(g.started_at))/60000))+" min":"—";
+ const row=g=>"<tr><td>"+admU(g.white_id,g.white_name)+"</td><td>"+admU(g.black_id,g.black_name)+'</td><td>'+mpTcText(g)+(g.creature?" · "+(CRE[g.creature]||{}).ic:"")+(g.rated?" · rated":"")+"</td><td>"+Math.ceil((g.ply||0)/2)+"</td><td>"+dur(g)+'</td><td class="admgo">'+
+  (g.status=="active"?'<button class="sbtn" data-ma="watch" data-g="'+g.id+'" title="Spectate">👀</button>'+(stCan("match.spectators")?'<button class="sbtn" data-ma="specs" data-g="'+g.id+'" title="Spectators">👥</button>':""):"")+
+  (stCan("match.cancel")?'<button class="sbtn" data-ma="cancel" data-g="'+g.id+'">Cancel</button>':"")+(stCan("match.remove_player")&&g.status=="active"?'<button class="sbtn" data-ma="remove" data-g="'+g.id+'">Remove player</button>':"")+
+  (stCan("match.force_result")&&g.status=="active"?'<button class="sbtn" data-ma="result" data-g="'+g.id+'">Decide…</button>':"")+(stCan("match.restart")&&g.status=="active"?'<button class="sbtn" data-ma="restart" data-g="'+g.id+'">Restart</button>':"")+
+  '<small class="mu admid">'+g.id.slice(0,8)+"</small></td></tr>";
+ const tbl=L=>'<div class="admtbl"><table><tr><th>White</th><th>Black</th><th>Clock</th><th>Move</th><th>Running</th><th>Actions</th></tr>'+L.map(row).join("")+"</table></div>";
+ let h='<section class="olc"><div class="sphd"><h2>♟ Live matches · '+live.length+'</h2><button class="sbtn" data-ma="refresh">↻ Refresh</button></div>'+(live.length?tbl(live):'<p class="mu">No live matches right now.</p>');
+ if(ADM.specs)h+='<div class="admspec"><b>👥 Watching this match:</b> '+(ADM.specs.list.length?ADM.specs.list.map(s=>esc(s.n)+' <button class="sbtn" data-ma="kick" data-g="'+ADM.specs.gid+'" data-u="'+s.id+'">Remove</button>').join(" · "):'<span class="mu">nobody'+(ADM.specs.loading?" (checking…)":"")+"</span>")+"</div>";
+ h+="</section>";if(wait.length)h+='<section class="olc"><h2>⌛ Open invitations · '+wait.length+"</h2>"+tbl(wait)+"</section>";
+ return h+'<p class="mu admnote">Staff can’t change positions or moves. Match decisions are limited to cancelling (no winner), removing a player (cancels the game), forced resignations/draws and declared winners (owner-level permission), and restarts — each needs a reason and is logged.</p>'}
+async function admMatchAct(k,gid,u){const g=(ADM.d.games||[]).find(x=>x.id==gid)||{id:gid};let r=null;const vs=(g.white_name||"?")+" vs "+(g.black_name||"?");
+ if(k=="refresh")return admLoad("matches");
+ if(k=="watch"){if(typeof spWatch=="function"){show("watch");return spWatch(gid)}}
+ if(k=="specs")return admSpecs(gid);
+ if(k=="kick"){const v=await admAsk({title:"Remove this spectator?",reason:"Reason (optional)",reasonReq:false,ok:"Remove"});if(v){r=await admDo("match.kick_spectator",{game_id:gid,user_id:u,reason:v.reason},"Spectator removed");if(r)admSpecs(gid)}return}
+ if(k=="cancel"){const v=await admAsk({title:"Cancel "+vs+"?",text:"The game ends with no winner and is not rated. Both players are told why.",reason:true,ok:"Cancel match",danger:1});if(v)r=await admDo("match.cancel",{game_id:gid,reason:v.reason},"Match cancelled")}
+ if(k=="remove"){const v=await admAsk({title:"Remove a player from "+vs,text:"The game is cancelled (no winner) and the player is told why.",fields:[{k:"u",l:"Player",t:"select",o:[[g.white_id,g.white_name+" (White)"],[g.black_id,g.black_name+" (Black)"]]}],reason:true,ok:"Remove",danger:1});
+  if(v)r=await admDo("match.remove_player",{game_id:gid,user_id:v.u,reason:v.reason},"Player removed")}
+ if(k=="result"){const v=await admAsk({title:"Decide "+vs,text:"Only for verified technical problems or rule breaks. The result counts for ratings.",fields:[{k:"how",l:"Outcome",t:"select",o:[["resign_w","White resigns (Black wins)"],["resign_b","Black resigns (White wins)"],["draw","Draw"],["white","Declare White the winner"],["black","Declare Black the winner"]]}],reason:true,ok:"Apply",danger:1});
+  if(v)r=await admDo("match.result",{game_id:gid,how:v.how,reason:v.reason},"Result applied")}
+ if(k=="restart"){const v=await admAsk({title:"Restart "+vs+"?",text:"The current game is cancelled and a new one starts with the same players, colours and clock.",reason:true,ok:"Restart"});if(v)r=await admDo("match.restart",{game_id:gid,reason:v.reason},"Match restarted")}
+ if(r)admLoad("matches")}
+// who is watching: the watch page joins a presence channel per game
+async function admSpecs(gid){ADM.specs={gid,list:[],loading:true};admRender();
+ const ch=ON.sb.channel("watch-"+gid,{config:{presence:{key:"staff-"+ON.user.id}}});
+ const done=async()=>{const ids=Object.keys(ch.presenceState()).filter(k=>/^[0-9a-f-]{36}$/i.test(k)&&k!=ON.user.id);let names={};
+  if(ids.length){const{data}=await ON.sb.from("profiles").select("id,username").in("id",ids);(data||[]).forEach(p=>names[p.id]=p.username)}
+  ADM.specs={gid,list:ids.map(id=>({id,n:names[id]||id.slice(0,8)})),loading:false};try{ON.sb.removeChannel(ch)}catch(e){}admRender()};
+ ch.on("presence",{event:"sync"},()=>{}).subscribe(s=>{if(s=="SUBSCRIBED")setTimeout(done,1200)})}
+
+/* ---------- chat ---------- */
+function admChatHTML(){const c=STF.set.chat||{},locked=c.locked_until&&Date.parse(c.locked_until)>Date.now();
+ let h='<section class="olc"><h2>💬 Live chat</h2><div class="admkv"><span>Chat: <b>'+(c.enabled===false?"OFF":"on")+"</b></span><span>Lock: <b>"+(locked?"locked until "+admTime(c.locked_until)+(c.lock_reason?" ("+esc(c.lock_reason)+")":""):"open")+"</b></span><span>Slow mode: <b>"+(c.cooldown_s?c.cooldown_s+" s":"off")+"</b></span><span>Max <b>"+(c.per10s||5)+"</b> msgs / 10 s · <b>"+(c.max_len||300)+"</b> chars</span></div>"+
+  '<div class="admacts">'+(stCan("chat.lock")?(locked?'<button class="sbtn" data-ca="unlock">🔓 Unlock</button>':'<button class="sbtn" data-ca="lock">🔒 Lock chat</button>'):"")+
+  (stCan("chat.settings")?'<button class="sbtn" data-ca="settings">⚙ Chat settings</button>':"")+(stCan("chat.clear")?'<button class="sbtn bdang" data-ca="clear">🧹 Clear the whole chat</button>':"")+"</div></section>";
+ if(stCan("chat.announce")){const a=STF.set.announcement||{};
+  h+='<section class="olc"><h2>📢 Announcements</h2>'+(a.text?'<p>Current banner: <b>'+esc(a.text)+'</b> <button class="sbtn" data-ca="unannounce">Remove banner</button></p>':'<p class="mu">No banner right now.</p>')+'<button class="btn" data-ca="announce">Send an announcement…</button></section>'}
+ if(stCan("chat.settings"))h+='<section class="olc"><h2>🚫 Banned words</h2><p class="mu">Whole words, any capitals. They’re replaced with ***** in every chat.</p><form class="admsearch" data-af="word"><input class="inp" id="admword" maxlength="40" placeholder="Add a word or phrase"><button class="btn btn2">Add</button></form><div class="admwords">'+
+  (ADM.d.words||[]).map(w=>'<span>'+esc(w)+' <button class="lnk" data-cw="'+esc(w)+'" title="Remove">✕</button></span>').join("")+"</div></section>";
+ const M=ADM.d.msgs||[];
+ h+='<section class="olc"><div class="sphd"><h2>Recent messages</h2><span>'+(stCan("chat.bulk_delete")?'<button class="sbtn" data-ca="delsel"'+(ADM.sel.size?"":" disabled")+">🗑 Delete selected ("+ADM.sel.size+")</button>":"")+'<button class="sbtn" data-ca="refresh">↻</button></span></div>'+
+  (M.length?'<div class="admmsgs">'+M.map(m=>{const can=m.sender_kind=="system"||!m.sender_id||m.sender_id==ON.user.id||rankOf(m.sender_role)<myRank();
+   return'<div class="admmsg">'+(stCan("chat.bulk_delete")&&can?'<input type="checkbox" data-cs="'+m.id+'"'+(ADM.sel.has(m.id)?" checked":"")+">":"<span></span>")+'<small class="mu">'+admTime(m.created_at)+"</small> "+'<span>'+(m.sender_kind=="system"?"<b>📢 MateIQ</b>":admU(m.sender_id,m.sender_name,m.sender_role))+"</span>"+
+    '<span class="admmb">'+(typeof gifUrl=="function"&&gifUrl(m.body)?"[GIF]":esc(m.body))+"</span>"+(can?'<button class="cmx" data-sdel="'+m.id+'">🗑</button>':"")+(can&&m.sender_id&&m.sender_id!=ON.user.id&&stCan("chat.mute")?'<button class="cmx" data-smute="'+m.sender_id+'" data-sname="'+esc(m.sender_name)+'">⛔</button>':"")+"</div>"}).join("")+"</div>":'<p class="mu">No messages.</p>')+"</section>";
+ return h}
+async function admChatAct(k,w){let r=null;
+ if(k=="refresh")return admLoad("chat");
+ if(k=="lock"){const v=await admAsk({title:"🔒 Lock the live chat",text:"Only staff can post while it’s locked.",fields:[{k:"m",l:"For",t:"select",o:[[10,"10 minutes"],[30,"30 minutes"],[60,"1 hour"],[360,"6 hours"],[1440,"24 hours"]].concat(stCan("chat.settings")?[[10080,"7 days"]]:[]),v:30}],reason:true,ok:"Lock"});
+  if(v)r=await admDo("chat.lock",{minutes:+v.m,reason:v.reason},"🔒 Chat locked")}
+ if(k=="unlock")r=await admDo("chat.lock",{minutes:0},"🔓 Chat unlocked");
+ if(k=="settings"){const c=STF.set.chat||{};const v=await admAsk({title:"⚙ Chat settings",fields:[{k:"en",l:"Chat is on",t:"check",v:c.enabled!==false},{k:"cd",l:"Slow mode: seconds between messages (0 = off)",t:"number",v:c.cooldown_s||0},{k:"p",l:"Max messages per 10 seconds",t:"number",v:c.per10s||5},{k:"ml",l:"Max message length (20–300)",t:"number",v:c.max_len||300}],reason:"Reason (optional)",reasonReq:false,ok:"Save"});
+  if(v)r=await admDo("chat.settings",{enabled:v.en,cooldown_s:+v.cd,per10s:+v.p,max_len:+v.ml,reason:v.reason},"⚙ Saved")}
+ if(k=="clear"){const v=await admAsk({title:"🧹 Clear the whole live chat?",text:"Every live-chat message is deleted for everyone. Private game chats are not touched. Type CLEAR to confirm.",fields:[{k:"confirm",l:"Type CLEAR"}],confirmWord:"CLEAR",reason:true,ok:"Clear chat",danger:1});
+  if(v){r=await admDo("chat.clear",{reason:v.reason});if(r){toast("🧹 "+r.deleted+" messages deleted");SO.lob=[];soPaint("lobby")}}}
+ if(k=="announce"){const v=await admAsk({title:"📢 Send an announcement",fields:[{k:"text",l:"Message",t:"textarea",max:280,req:1},{k:"level",l:"Style",t:"select",o:[["info","Information"],["warning","Warning"],["danger","Emergency / maintenance"]]},{k:"banner",l:"Show as a banner at the top of every page",t:"check",v:1},{k:"chat",l:"Also post it in the live chat",t:"check",v:1}],ok:"Send to everyone"});
+  if(v)r=await admDo("announce",{text:v.text,level:v.level,banner:v.banner,chat:v.chat},"📢 Sent")}
+ if(k=="unannounce")r=await admDo("announce",{clear:true},"Banner removed");
+ if(k=="delsel"){const ids=[...ADM.sel];if(!ids.length)return;if(!confirm("Delete "+ids.length+" messages?"))return;r=await admDo("chat.delete",{ids},"🗑 Deleted");if(r){(r.deleted||[]).forEach(soRemoved);ADM.sel.clear()}}
+ if(k=="unword"){r=await admDo("chat.filter",{remove:[w]});if(r){ADM.d.words=r.words;return admRender()}}
+ if(r)admLoad("chat")}
+
+/* ---------- reports ---------- */
+const ADM_RK={chat:"💬 Chat message",cheating:"♟ Cheating",behaviour:"😠 Behaviour",username:"🪪 Username / picture",bug:"🐞 Bug",other:"❓ Other"};
+function admRepHTML(r){return'<div class="admrep st-'+r.status+'"><div class="admreph"><b>'+(ADM_RK[r.kind]||r.kind)+'</b><i class="admtag'+(r.status=="escalated"?" bad":r.status=="closed"?"":" warn")+'">'+r.status+'</i><small class="mu">#'+r.id+" · "+admTime(r.created_at)+"</small></div>"+
+  "<p>"+(r.target_id?"About "+admU(r.target_id,r.target_name):"")+(r.reporter_id?" · reported by "+admU(r.reporter_id,r.reporter_name):"")+"</p>"+(r.message_body?'<blockquote>“'+esc(r.message_body)+"”</blockquote>":"")+(r.details?"<p>"+esc(r.details)+"</p>":"")+
+  (r.game_id?'<p><button class="lnk" data-ma="watch" data-g="'+r.game_id+'">♟ Match '+r.game_id.slice(0,8)+"</button></p>":"")+(r.resolution?'<p class="mu">Resolution: '+esc(r.resolution)+"</p>":"")+
+  (r.status!="closed"?'<div class="admacts">'+(r.status=="open"?'<button class="sbtn" data-ra="escalate" data-r="'+r.id+'">⬆ Escalate to the owner</button>':"")+(stCan("reports.handle")?'<button class="sbtn" data-ra="close" data-r="'+r.id+'">✔ Close</button>':"")+(r.target_id&&stCan("warn.issue")?'<button class="sbtn" data-ra="warn" data-r="'+r.id+'">⚠ Warn player</button>':"")+"</div>":"")+"</div>"}
+function admReportsHTML(){const R=ADM.d.reports;const f=[["open","Open & escalated"],["escalated","Escalated"],["closed","Closed"]].map(([k,l])=>'<button data-rf="'+k+'" class="'+(ADM.rf==k?"on":"")+'">'+l+"</button>").join("");
+ return'<section class="olc"><div class="sphd"><h2>⚑ Reports</h2><div class="chips">'+f+"</div></div>"+(R?(R.length?R.map(admRepHTML).join(""):'<p class="mu">Nothing here — all clear. 🎉</p>'):'<div class="mpspin"></div>')+"</section>"}
+async function admRepAct(k,id){const r0=(ADM.d.reports||[]).concat(ADM.user&&ADM.user.reports_about||[]).find(x=>x.id==id);let r=null;
+ if(k=="escalate")r=await admDo("report.update",{id,status:"escalated"},"⬆ Escalated");
+ if(k=="close"){const v=await admAsk({title:"✔ Close report #"+id,fields:[{k:"res",l:"What was done?",t:"textarea",req:1}],ok:"Close"});if(v)r=await admDo("report.update",{id,status:"closed",resolution:v.res},"✔ Closed")}
+ if(k=="warn"&&r0)return stWarn(r0.target_id,r0.target_name);
+ if(r){if(ADM.tab=="reports")admLoad("reports");else if(ADM.user)admOpenUser(ADM.user.profile.id)}}
+
+/* ---------- staff ---------- */
+function admStaffHTML(){const S=ADM.d.staff;if(!S)return'<div class="mpspin"></div>';const P=S.perms;
+ let h='<section class="olc"><div class="sphd"><h2>🛡 Staff members</h2><button class="sbtn" data-sa="add">✚ Add staff member</button></div><div class="admtbl"><table><tr><th>Member</th><th>Rank</th><th>Permissions</th><th>Actions (7 days)</th><th>Last seen</th><th></th></tr>'+
+  S.staff.map(m=>"<tr><td>"+admU(m.id,m.username,m.role)+(m.staff.suspended?' <i class="admtag bad">suspended</i>':"")+"</td><td>"+m.staff.rank+"</td><td>"+(m.staff.owner?"all":(m.staff.perms||[]).length)+((m.staff.perm_add||[]).length||(m.staff.perm_remove||[]).length?' <small class="mu">(custom)</small>':"")+"</td><td>"+m.actions_7d+"</td><td>"+admAgo(m.last_seen)+"</td><td>"+
+   (m.staff.rank<myRank()?'<button class="sbtn" data-sa="edit" data-u="'+m.id+'">Edit</button>':"")+"</td></tr>").join("")+"</table></div></section>";
+ if(ADM.ed)h+=admStaffEditHTML();
+ h+='<section class="olc"><div class="sphd"><h2>Roles</h2><button class="sbtn" data-sa="newrole">✚ New role</button></div><div class="admroles">'+S.roles.map(r=>'<div class="admrole"><b>'+roleBadge(r.name)+" "+esc(r.label)+'</b><small class="mu">rank '+r.rank+(r.builtin?" · built-in":" · custom")+"</small><small>"+(r.perms.includes("*")?"Every permission":r.perms.length+" permissions")+"</small>"+
+  (r.rank<myRank()&&r.name!="owner"?'<span><button class="sbtn" data-sa="editrole" data-r="'+r.name+'">Edit</button>'+(!r.builtin?'<button class="sbtn" data-sa="delrole" data-r="'+r.name+'">Delete</button>':"")+"</span>":"")+"</div>").join("")+"</div></section>";
+ if(ADM.role)h+=admRoleEditHTML();
+ h+='<details class="olc"><summary><b>All permissions</b></summary><ul class="admperms">'+Object.entries(P).map(([k,d])=>"<li><code>"+k+"</code> — "+esc(d)+"</li>").join("")+"</ul></details>";
+ return h}
+function admStaffEdit(id){ADM.ed={id};ADM.role=null;admRender();const x=document.querySelector(".admed");if(x)x.scrollIntoView({block:"start",behavior:"smooth"})}
+function admStaffEditHTML(){const S=ADM.d.staff,m=S.staff.find(x=>x.id==ADM.ed.id);
+ const roles=S.roles.filter(r=>r.rank<myRank()&&(STF.me.owner||!r.perms.includes("*")));
+ if(!m)return'<section class="olc admed"><h2>Give a role</h2><p>Pick a role for this player:</p><div class="admacts">'+roles.map(r=>'<button class="sbtn" data-sa="setrole" data-r="'+r.name+'" data-u="'+ADM.ed.id+'">'+roleBadge(r.name)+" "+esc(r.label)+"</button>").join("")+'</div><button class="sbtn" data-sa="closeed">Cancel</button></section>';
+ const role=S.roles.find(r=>r.name==m.role)||{perms:[]},eff=new Set(m.staff.perms||[]);
+ return'<section class="olc admed"><div class="sphd"><h2>Edit '+esc(m.username)+roleBadge(m.role)+'</h2><button class="sbtn" data-sa="closeed">✕</button></div>'+
+  '<div class="admacts">'+roles.map(r=>'<button class="sbtn'+(r.name==m.role?" on":"")+'" data-sa="setrole" data-r="'+r.name+'" data-u="'+m.id+'">'+esc(r.label)+"</button>").join("")+'<button class="sbtn bdang" data-sa="setrole" data-r="" data-u="'+m.id+'">Remove from staff</button>'+
+  (m.staff.suspended?'<button class="sbtn" data-sa="unsuspend" data-u="'+m.id+'">Restore powers</button>':'<button class="sbtn bdang" data-sa="suspend" data-u="'+m.id+'">⛔ Revoke all powers now</button>')+"</div>"+
+  '<p class="mu">Ticked = they have it. Changing a tick adds or removes that permission for this person only, on top of their role. You can only change permissions you have yourself.</p><div class="admpgrid">'+
+  Object.entries(S.perms).map(([k,d])=>{const has=eff.has(k)||role.perms.includes("*"),mine=stCan(k);return'<label class="admchk'+(role.perms.includes(k)?" fromrole":"")+'" title="'+esc(d)+'"><input type="checkbox" data-pp="'+k+'"'+(has?" checked":"")+(mine?"":" disabled")+"> <code>"+k+"</code></label>"}).join("")+
+  '</div><button class="btn" data-sa="saveperms" data-u="'+m.id+'">Save permissions</button></section>'}
+function admRoleEditHTML(){const R=ADM.role,P=ADM.d.staff.perms;
+ return'<section class="olc admed"><div class="sphd"><h2>'+(R.isNew?"New role":"Edit role “"+esc(R.label)+"”")+'</h2><button class="sbtn" data-sa="closerole">✕</button></div><div class="admform">'+
+  '<label>Role id (lowercase)<input class="inp" id="arn" value="'+esc(R.name||"")+'"'+(R.isNew?"":" disabled")+' maxlength="24"></label><label>Badge label<input class="inp" id="arl" value="'+esc(R.label||"")+'" maxlength="24"></label>'+
+  '<label>Rank (1–'+(myRank()-1)+')<input class="inp" id="arr" type="number" value="'+(R.rank||10)+'"></label><label>Badge colour<input class="inp" id="arc" type="color" value="'+esc(R.color||"#2f7fd6")+'"></label></div><div class="admpgrid">'+
+  Object.keys(P).map(k=>'<label class="admchk" title="'+esc(P[k])+'"><input type="checkbox" data-rp="'+k+'"'+((R.perms||[]).includes(k)?" checked":"")+(stCan(k)?"":" disabled")+"> <code>"+k+"</code></label>").join("")+
+  '</div><button class="btn" data-sa="saverole">Save role</button></section>'}
+async function admStaffAct(k,b){const u=b.dataset.u,rn=b.dataset.r;let r=null;
+ if(k=="add"){const v=await admAsk({title:"✚ Add a staff member",fields:[{k:"n",l:"Their username",req:1}],ok:"Find"});if(!v)return;
+  const res=await admDo("users.search",{q:v.n});const hit=res&&(res.users||[]).find(x=>x.username.toLowerCase()==v.n.toLowerCase());if(!hit)return toast("No player called "+v.n);return admStaffEdit(hit.id)}
+ if(k=="edit")return admStaffEdit(u);
+ if(k=="closeed"){ADM.ed=null;return admRender()}
+ if(k=="setrole"){const v=await admAsk({title:rn?"Make them "+((stRole(rn)||{}).label||rn)+"?":"Remove them from staff?",reason:true,ok:"Confirm",danger:!rn});if(v)r=await admDo("staff.set_role",{id:u,role:rn||null,reason:v.reason},"🛡 Role updated")}
+ if(k=="suspend"||k=="unsuspend"){const v=await admAsk({title:k=="suspend"?"⛔ Revoke all of their staff powers now?":"Restore their staff powers?",reason:true,ok:"Confirm",danger:k=="suspend"});if(v)r=await admDo("staff.suspend",{id:u,suspended:k=="suspend",reason:v.reason},"Done")}
+ if(k=="saveperms"){const S=ADM.d.staff,m=S.staff.find(x=>x.id==u),role=S.roles.find(x=>x.name==m.role)||{perms:[]},add=[],rem=[];
+  document.querySelectorAll("[data-pp]").forEach(c=>{const p=c.dataset.pp,inRole=role.perms.includes(p);if(c.checked&&!inRole)add.push(p);if(!c.checked&&inRole)rem.push(p)});
+  r=await admDo("staff.set_perms",{id:u,add,remove:rem},"🛡 Permissions saved")}
+ if(k=="newrole"){ADM.role={isNew:1,rank:10,perms:[],color:"#2f7fd6"};ADM.ed=null;return admRender()}
+ if(k=="editrole"){const x=ADM.d.staff.roles.find(q=>q.name==rn);ADM.role=Object.assign({},x);ADM.ed=null;return admRender()}
+ if(k=="closerole"){ADM.role=null;return admRender()}
+ if(k=="saverole"){const perms=[...document.querySelectorAll("[data-rp]")].filter(c=>c.checked).map(c=>c.dataset.rp);
+  r=await admDo("roles.save",{name:$("arn").value.trim(),label:$("arl").value.trim(),rank:+$("arr").value,color:$("arc").value,perms},"🛡 Role saved");if(r)ADM.role=null}
+ if(k=="delrole"){if(!confirm("Delete the role “"+rn+"”? Its members lose their staff role."))return;r=await admDo("roles.delete",{name:rn},"Role deleted")}
+ if(r){await admLoad("staff");stLoadMe()}}
+
+/* ---------- audit log ---------- */
+function admLogTable(L,noTarget){return'<div class="admtbl"><table><tr><th>When</th><th>Staff</th><th>Action</th>'+(noTarget?"":"<th>Player</th>")+"<th>Reason / details</th></tr>"+L.map(x=>{const d=x.detail?Object.entries(x.detail).filter(([k,v])=>v!=null&&k!="sample").map(([k,v])=>k+": "+(typeof v=="object"?JSON.stringify(v):v)).join(" · "):"";
+  return'<tr class="'+(x.outcome&&x.outcome!="ok"?"admbad":"")+'"><td>'+admTime(x.created_at)+"</td><td>"+admU(x.actor_id,x.actor_name)+"</td><td><code>"+esc(x.action)+"</code>"+(x.outcome&&x.outcome!="ok"?'<br><small>'+esc(x.outcome)+"</small>":"")+"</td>"+(noTarget?"":"<td>"+admU(x.target_id,x.target_name)+(x.game_id?' <small class="mu">♟ '+x.game_id.slice(0,8)+"</small>":"")+"</td>")+
+   "<td>"+esc(x.reason||"")+(d?'<br><small class="mu">'+esc(d.slice(0,300))+"</small>":"")+"</td></tr>"}).join("")+"</table></div>"}
+function admLogHTML(){const L=ADM.d.log;
+ return'<section class="olc"><div class="sphd"><h2>📜 Audit log'+(L&&!L.all?' <small class="mu">(your own actions)</small>':"")+'</h2><form class="admsearch" data-af="logf"><input class="inp" id="admlogf" placeholder="Filter: user., match., chat.…" value="'+esc(ADM.logF)+'"><button class="btn btn2">Filter</button></form></div>'+
+  (L?(L.log.length?admLogTable(L.log)+(L.log.length>=100?'<button class="btn btn2" data-la="more">Load older</button>':""):'<p class="mu">No actions logged.</p>'):'<div class="mpspin"></div>')+"</section>"}
+
+/* ---------- platform settings ---------- */
+function admSettingsHTML(){const S=STF.set,m=S.maintenance||{},f=S.features||{},fe=S.featured||{},d=S.defaults||{},r=S.rating||{};
+ const tog=(k,l,v)=>'<label class="admchk"><input type="checkbox" data-fk="'+k+'"'+(v?" checked":"")+"> "+l+"</label>";
+ return'<section class="olc"><h2>🛠 Maintenance mode</h2><p class="mu">Players see a maintenance screen and can’t start online games. Staff can still use the site.</p>'+tog("m_on","Maintenance mode is ON",m.on)+
+  '<label>Message<textarea class="inp" id="asmsg" rows="2" maxlength="300">'+esc(m.msg||"")+'</textarea></label><button class="btn" data-sk="maintenance">Save maintenance</button></section>'+
+  '<section class="olc"><h2>🎮 Game modes &amp; features</h2>'+tog("online","Online multiplayer",f.online!==false)+tog("creatures","Horror creatures (bot and online)",f.creatures!==false)+tog("chess960","Chess960",f.chess960!==false)+tog("four_player","Four-player chess (not built yet — saved for later)",!!f.four_player)+
+  '<button class="btn" data-sk="features">Save features</button></section>'+
+  '<section class="olc"><h2>⭐ Featured mode</h2><label>Text on the Play page (empty = none)<input class="inp" id="asfeat" maxlength="160" value="'+esc(fe.text||"")+'"></label><button class="btn" data-sk="featured">Save</button></section>'+
+  '<section class="olc"><h2>⏱ Default time control</h2><select class="inp" id="astc">'+MP_TC.map(([v,l])=>'<option value="'+v+'"'+(d.tc==v?" selected":"")+">"+l+"</option>").join("")+'</select><small class="hlp">Used for players who have never picked one.</small><button class="btn" data-sk="defaults">Save</button></section>'+
+  '<section class="olc"><h2>📈 Rating system</h2><div class="admform"><label>K-factor for new players<input class="inp" id="askn" type="number" value="'+(r.k_new??40)+'"></label><label>K-factor after that<input class="inp" id="ask" type="number" value="'+(r.k??20)+'"></label><label>Games counted as “new”<input class="inp" id="asng" type="number" value="'+(r.new_games??10)+'"></label></div><small class="hlp">Higher K = ratings move faster. Applies to games finished from now on.</small><button class="btn" data-sk="rating">Save</button></section>'+
+  '<p class="mu admnote">Tournaments and public matchmaking don’t exist yet, so they have no settings here. Server logs, errors and database backups: <a href="'+admSupa()+'" target="_blank" rel="noopener">Supabase dashboard ↗</a></p>'}
+async function admSaveSetting(k){const v={};const q=s=>document.querySelector('[data-fk="'+s+'"]');
+ if(k=="maintenance"){v.on=q("m_on").checked;v.msg=$("asmsg").value;if(v.on&&!confirm("Turn maintenance mode ON for every player?"))return}
+ if(k=="features"){["online","creatures","chess960","four_player"].forEach(x=>v[x]=q(x).checked)}
+ if(k=="featured"){v.text=$("asfeat").value}
+ if(k=="defaults"){v.tc=$("astc").value}
+ if(k=="rating"){v.k_new=+$("askn").value;v.k=+$("ask").value;v.new_games=+$("asng").value}
+ const r=await admDo("settings.set",{key:k,value:v},"⚙ Saved");if(r){STF.set[k]=r.value;stApply(k);admRender()}}
+
+/* ---------- events ---------- */
+$("adminv").addEventListener("click",e=>{const t=e.target;
+ const tb=t.closest("[data-atab]");if(tb&&!tb.disabled){ADM.tab=tb.dataset.atab;ADM.specs=null;admRender();return admLoad(ADM.tab)}
+ const au=t.closest("[data-au]");if(au){e.preventDefault();return admOpenUser(au.dataset.au)}
+ const ua=t.closest("[data-ua]");if(ua)return admUserAct(ua.dataset.ua);
+ const ma=t.closest("[data-ma]");if(ma)return admMatchAct(ma.dataset.ma,ma.dataset.g,ma.dataset.u);
+ const ca=t.closest("[data-ca]");if(ca)return admChatAct(ca.dataset.ca);
+ const cw=t.closest("[data-cw]");if(cw)return admChatAct("unword",cw.dataset.cw);
+ const cs=t.closest("[data-cs]");if(cs){const id=+cs.dataset.cs;if(cs.checked)ADM.sel.add(id);else ADM.sel.delete(id);const b=document.querySelector('[data-ca="delsel"]');if(b){b.disabled=!ADM.sel.size;b.textContent="🗑 Delete selected ("+ADM.sel.size+")"}return}
+ const rf=t.closest("[data-rf]");if(rf){ADM.rf=rf.dataset.rf;return admLoad("reports")}
+ const ra=t.closest("[data-ra]");if(ra)return admRepAct(ra.dataset.ra,+ra.dataset.r);
+ const sa=t.closest("[data-sa]");if(sa)return admStaffAct(sa.dataset.sa,sa);
+ const sk=t.closest("[data-sk]");if(sk)return admSaveSetting(sk.dataset.sk);
+ const la=t.closest("[data-la]");if(la){const L=ADM.d.log.log;admCall("log.list",{before:L[L.length-1].id,act:ADM.logF||undefined}).then(r=>{ADM.d.log.log=L.concat(r.log);admRender()})}});
+$("adminv").addEventListener("submit",async e=>{const f=e.target.closest("[data-af]");if(!f)return;e.preventDefault();const k=f.dataset.af;
+ if(k=="search"){ADM.q=$("admq").value.trim();ADM.busy=true;admRender();try{ADM.res=(await admCall("users.search",{q:ADM.q})).users}catch(x){toast("⚠ "+x.message)}ADM.busy=false;admRender()}
+ if(k=="note"){const v=$("admnote").value.trim();if(v&&ADM.user){const r=await admDo("user.note",{id:ADM.user.profile.id,text:v},"📝 Note added");if(r)admOpenUser(ADM.user.profile.id)}}
+ if(k=="word"){const v=$("admword").value.trim();if(v){const r=await admDo("chat.filter",{add:[v]});if(r){ADM.d.words=r.words;admRender()}}}
+ if(k=="logf"){ADM.logF=$("admlogf").value.trim();admLoad("log")}});
+// /admin in the address bar opens the dashboard; leaving it restores the normal address
+{const _admShow=show;show=function(v){_admShow(v);try{const base=location.pathname.replace(/[^/]*$/,"");
+  if(v=="admin"&&!/admin\/?$/.test(location.pathname))history.replaceState(null,"",base+"admin"+location.search+location.hash);
+  else if(v!="admin"&&/admin\/?$/.test(location.pathname))history.replaceState(null,"",base+location.search+location.hash)}catch(e){}}}
+if(/\/admin\/?$/.test(location.pathname))onWatch(ev=>{if(ADM.routed)return;if(ev=="READY"||ev=="INITIAL_SESSION"||ev=="SIGNED_IN"||ev=="OFFLINE"){ADM.routed=1;show("admin")}});
+onWatch(()=>{ADM.info=null;ADM.d={};ADM.user=null;ADM.res=null;if(vw=="admin")adminOpen()});
 
 applyTheme();render();show("home");
 </script></body></html>

@@ -8,7 +8,7 @@ const histColor=(g,u)=>g.white_id==u?"w":g.black_id==u?"b":null;
 function histRes(g,u){if(g.result=="1/2-1/2")return"d";return(g.result=="1-0")==(histColor(g,u)=="w")?"w":"l"}
 function histAgo(t){const s=(Date.now()-Date.parse(t))/1000;if(s<90)return"just now";const m=s/60;if(m<60)return Math.round(m)+" min ago";const h=m/60;if(h<24)return Math.round(h)+" h ago";const d=h/24;if(d<30)return Math.round(d)+" day"+(Math.round(d)==1?"":"s")+" ago";
  return new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}
-const H_REASON={checkmate:"Checkmate",resign:"Resignation",timeout:"On time",stalemate:"Stalemate",agreement:"Draw agreed",repetition:"Repetition",insufficient:"Insufficient material",fifty:"50-move rule",abandoned:"Opponent left"};
+const H_REASON={staff:"Staff decision",checkmate:"Checkmate",resign:"Resignation",timeout:"On time",stalemate:"Stalemate",agreement:"Draw agreed",repetition:"Repetition",insufficient:"Insufficient material",fifty:"50-move rule",abandoned:"Opponent left"};
 
 /* ---------- online game → local Game Archive (so replay, Game Review, PGN and analysis all work) ---------- */
 function arcFromOnline(g,me){if(!g||!g.sans||!g.sans.length||typeof arcGet!="function"||!me)return null;const id="on_"+g.id,a=arcGet(),old=a.find(x=>x.id==id);

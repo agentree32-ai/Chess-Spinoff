@@ -18,8 +18,8 @@ async function spWatch(id){const{data,error}=await ON.sb.from("games").select("*
  if(error||!data)return toast("That game isn’t available any more");
  if(spMe()&&(data.white_id==spMe()||data.black_id==spMe())){toast("That’s your own game — opening it in Online");return show("online")}
  spUnsub();SP.g=data;SP.vp=null;SP.flip=false;SP.dr.a=[];SP.dr.c={};SP.at=Date.now();spPeople([data.white_id,data.black_id]);
- const ch=ON.sb.channel("watch-"+id);
- ch.on("postgres_changes",{event:"UPDATE",schema:"public",table:"games",filter:"id=eq."+id},p=>spApply(p.new)).subscribe(s=>{if(s=="SUBSCRIBED")spResync()});
+ const ch=ON.sb.channel("watch-"+id,{config:{presence:{key:spMe()||"anon"}}});   // presence: staff can see who is watching
+ ch.on("postgres_changes",{event:"UPDATE",schema:"public",table:"games",filter:"id=eq."+id},p=>spApply(p.new)).subscribe(s=>{if(s=="SUBSCRIBED"){spResync();try{ch.track({at:Date.now()})}catch(e){}}});
  SP.ch=ch;spRender()}
 async function spResync(){if(!SP.g)return;const{data}=await ON.sb.from("games").select("*").eq("id",SP.g.id).maybeSingle();if(data)spApply(data)}
 function spApply(n){const o=SP.g;if(!o||!n||n.id!=o.id||n.ply<o.ply)return;SP.g=n;SP.at=Date.now();

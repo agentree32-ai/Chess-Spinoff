@@ -1,4 +1,3 @@
--- ⚠ DRAFT — DO NOT RUN. Unfinished work on the staff/admin system; it will move to supabase/migrations when it is ready.
 -- =====================================================================
 -- MateIQ · migration 0011 · staff permissions, moderation and platform settings
 --
@@ -43,6 +42,8 @@ drop policy if exists "roles are public" on public.staff_roles;
 create policy "roles are public" on public.staff_roles for select using (true);
 
 -- profiles.role now points at a role (0009 used 'dev'/'helper')
+alter table public.profiles add column if not exists role text;
+alter table public.chat_messages add column if not exists sender_role text;
 alter table public.profiles drop constraint if exists profiles_role_check;
 update public.profiles set role = 'owner' where role = 'dev';
 update public.profiles set role = null where role is not null and role not in (select name from public.staff_roles);
@@ -114,6 +115,14 @@ $$;
 revoke execute on function private.staff_rank(uuid) from public, anon, authenticated;
 revoke execute on function private.has_perm(uuid, text) from public, anon, authenticated;
 
+-- "may I do this?" — only ever about the signed-in user; used by the row-level security policies
+create or replace function public.i_can(perm text)
+returns boolean
+language sql stable security definer set search_path = ''
+as $$ select private.has_perm(auth.uid(), perm) $$;
+revoke execute on function public.i_can(text) from public, anon;
+grant execute on function public.i_can(text) to authenticated;
+
 -- What a staff member can do (for the website and the Edge Function).
 create or replace function public.staff_info(p_user uuid)
 returns jsonb
@@ -145,7 +154,7 @@ grant select on public.staff_overrides to authenticated;
 grant all on public.staff_overrides to service_role;
 drop policy if exists "own overrides or staff managers" on public.staff_overrides;
 create policy "own overrides or staff managers" on public.staff_overrides for select to authenticated
-  using (user_id = (select auth.uid()) or private.has_perm((select auth.uid()), 'staff.manage'));
+  using (user_id = (select auth.uid()) or (select public.i_can('staff.manage')));
 
 alter table public.user_sanctions enable row level security;
 revoke all on public.user_sanctions from anon, authenticated;
@@ -153,7 +162,7 @@ grant select on public.user_sanctions to authenticated;
 grant all on public.user_sanctions to service_role;
 drop policy if exists "own sanctions or staff" on public.user_sanctions;
 create policy "own sanctions or staff" on public.user_sanctions for select to authenticated
-  using (user_id = (select auth.uid()) or private.has_perm((select auth.uid()), 'users.view'));
+  using (user_id = (select auth.uid()) or (select public.i_can('users.view')));
 
 -- ---------------------------------------------------------------------
 -- Platform settings (readable by everyone, even before logging in)
@@ -188,7 +197,7 @@ revoke execute on function private.setting(text) from public, anon, authenticate
 
 -- banned words (only staff with chat.settings can see the list)
 create table if not exists public.chat_filter (
-  word  text primary key check (char_length(word) between 2 and 40)
+  word  text primary key check (word ~ '^[a-z0-9][a-z0-9 _''-]{1,39}$')
 );
 alter table public.chat_filter enable row level security;
 revoke all on public.chat_filter from anon, authenticated;
@@ -196,7 +205,7 @@ grant select on public.chat_filter to authenticated;
 grant all on public.chat_filter to service_role;
 drop policy if exists "filter for chat managers" on public.chat_filter;
 create policy "filter for chat managers" on public.chat_filter for select to authenticated
-  using (private.has_perm((select auth.uid()), 'chat.settings'));
+  using ((select public.i_can('chat.settings')));
 
 -- ---------------------------------------------------------------------
 -- Reports, notes, notices, audit log, spectator removals
@@ -227,7 +236,7 @@ grant insert (target_id, game_id, message_id, kind, details) on public.reports t
 grant all on public.reports to service_role;
 drop policy if exists "staff read reports" on public.reports;
 create policy "staff read reports" on public.reports for select to authenticated
-  using (private.has_perm((select auth.uid()), 'reports.view'));
+  using ((select public.i_can('reports.view')));
 drop policy if exists "anyone signed in can report" on public.reports;
 create policy "anyone signed in can report" on public.reports for insert to authenticated
   with check (reporter_id = (select auth.uid()));
@@ -276,7 +285,7 @@ grant select on public.mod_notes to authenticated;
 grant all on public.mod_notes to service_role;
 drop policy if exists "staff read notes" on public.mod_notes;
 create policy "staff read notes" on public.mod_notes for select to authenticated
-  using (private.has_perm((select auth.uid()), 'users.view'));
+  using ((select public.i_can('users.view')));
 
 -- messages from staff to one player (warnings, explanations, forced logout signal)
 create table if not exists public.user_notices (
@@ -322,7 +331,7 @@ grant select on public.admin_log to authenticated;
 grant all on public.admin_log to service_role;
 drop policy if exists "own actions or auditors" on public.admin_log;
 create policy "own actions or auditors" on public.admin_log for select to authenticated
-  using (actor_id = (select auth.uid()) or private.has_perm((select auth.uid()), 'audit.view_all'));
+  using (actor_id = (select auth.uid()) or (select public.i_can('audit.view_all')));
 -- carry over 0009's log
 do $$
 begin
@@ -341,13 +350,16 @@ create table if not exists public.spectate_bans (
 alter table public.spectate_bans enable row level security;
 revoke all on public.spectate_bans from anon, authenticated;
 grant all on public.spectate_bans to service_role;
+grant select on public.spectate_bans to authenticated;      -- needed by the games policy below; you only see your own rows
+drop policy if exists "own spectate bans" on public.spectate_bans;
+create policy "own spectate bans" on public.spectate_bans for select to authenticated using (user_id = (select auth.uid()));
 
 -- spectating (0007) now skips games you were removed from
 drop policy if exists "signed-in players watch live games" on public.games;
 create policy "signed-in players watch live games" on public.games
   for select to authenticated
   using ((status = 'active' or (status = 'finished' and ended_at > now() - interval '1 hour'))
-         and not exists (select 1 from public.spectate_bans b where b.game_id = id and b.user_id = (select auth.uid())));
+         and not exists (select 1 from public.spectate_bans b where b.game_id = games.id and b.user_id = (select auth.uid())));
 
 -- ---------------------------------------------------------------------
 -- Chat: settings, lock, mutes, bans and the word filter are enforced here
@@ -359,13 +371,13 @@ as $$
 declare
   me uuid := auth.uid();
   p  record;
-  s  record;
+  s  public.user_sanctions%rowtype;
   c  jsonb := private.setting('chat');
   staff boolean;
   w  text;
 begin
   -- announcements posted by the server (Edge Function, service role)
-  if coalesce(current_setting('request.jwt.claims', true)::jsonb ->> 'role', '') = 'service_role' then
+  if coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role', '') = 'service_role' then
     new.created_at := now(); return new;
   end if;
   if me is null then raise exception 'Please log in to chat' using errcode = '42501'; end if;
@@ -407,15 +419,20 @@ begin
       raise exception 'Slow mode is on: one message every % seconds', (c ->> 'cooldown_s') using errcode = '54000';
     end if;
   end if;
-  -- banned words are replaced with asterisks (GIF links are left alone)
+  -- banned words (whole words, any case) are replaced with asterisks; GIF links are left alone
   if new.body !~ '^gif:' then
     for w in select word from public.chat_filter loop
-      new.body := regexp_replace(new.body, '(?i)' || regexp_replace(w, '([.^$|()\[\]{}*+?\\])', '\\\1', 'g'), repeat('*', char_length(w)), 'g');
+      new.body := regexp_replace(new.body, '\m' || w || '\M', repeat('*', char_length(w)), 'gi');
     end loop;
   end if;
   return new;
 end $$;
 revoke execute on function public.chat_before_insert() from public, anon, authenticated;
+
+-- games can now end by a staff decision (shown as "decided by MateIQ staff")
+alter table public.games drop constraint if exists games_reason_check;
+alter table public.games add constraint games_reason_check check (reason in ('checkmate', 'resign', 'timeout', 'stalemate',
+  'agreement', 'repetition', 'insufficient', 'fifty', 'abandoned', 'aborted', 'cancelled', 'staff'));
 
 -- ---------------------------------------------------------------------
 -- Ratings follow the settings ('rating': k_new, k, new_games)
@@ -484,6 +501,8 @@ begin
   delete from auth.sessions where user_id = p_user;
   get diagnostics n = row_count;
   return n;
+exception when others then
+  return -1;   -- the auth schema isn't writable here: the ban/notice still signs them out
 end $$;
 create or replace function public.admin_stats()
 returns jsonb

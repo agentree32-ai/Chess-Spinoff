@@ -1,6 +1,6 @@
 /* ===================== ONLINE · ACCOUNTS (welcome, log in, sign up, guest) ===================== */
 const auEl=id=>document.getElementById(id);
-const SITE_URL=/^https?:$/.test(location.protocol)?location.origin+location.pathname:"https://mateiq.netlify.app/";
+const SITE_URL=/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/admin\/?$/,""):"https://mateiq.netlify.app/";
 const GUEST_NOTE="Guest mode: Your account information, game history and progress will not be permanently saved. Create an account to keep your progress.";
 const AU={scr:"",tab:"email",msg:"",ok:"",busy:false,next:"",had:false,first:true,email:"",hashErr:"",hashType:"",unT:0,synced:""};
 // Read confirmation / recovery results from the link before Supabase tidies the address bar.
@@ -123,11 +123,11 @@ function acctMenu(open){let m=auEl("amenu");if(!open){if(m)m.remove();return}if(
  m=document.createElement("div");m.id="amenu";m.setAttribute("role","menu");const g=onIsGuest(),p=ON.profile;
  m.innerHTML='<div class="amh"><b>'+esc(p?p.username:"Account")+"</b><small>"+esc(kindLabel())+(ON.user&&ON.user.email&&p&&p.kind=="email"?" · "+esc(ON.user.email):"")+"</small></div>"+
   (g?'<p class="adisc" style="margin:0 0 6px">'+GUEST_NOTE+'</p><button data-am="register">✚ Create account</button><button data-am="login">↪ Log in to an account</button><button data-am="prof">📊 My games</button><button data-am="set">⚙ Settings</button><button data-am="fb">💡 Suggestions &amp; bugs</button><button data-am="leave">⎋ Leave guest mode</button>':
-  '<button data-am="prof">📊 My profile &amp; games</button><button data-am="set">⚙ Settings</button><button data-am="fb">💡 Suggestions &amp; bugs</button>'+(p&&p.kind!="guest"?'<button data-am="pw">🔑 Change password</button>':"")+'<button data-am="switch">⇄ Switch account</button><button data-am="out">⎋ Log out</button>');
+  (typeof stIsStaff=="function"&&stIsStaff()?'<button data-am="admin">🛡 Admin dashboard</button>':"")+'<button data-am="prof">📊 My profile &amp; games</button><button data-am="set">⚙ Settings</button><button data-am="fb">💡 Suggestions &amp; bugs</button>'+(p&&p.kind!="guest"?'<button data-am="pw">🔑 Change password</button>':"")+'<button data-am="switch">⇄ Switch account</button><button data-am="out">⎋ Log out</button>');
  document.body.appendChild(m)}
 auEl("acct").onclick=e=>{e.stopPropagation();if(!ON.user)return auShow(ON.off?"welcome":"login");acctMenu(true)};
 document.addEventListener("click",e=>{const m=auEl("amenu");if(!m)return;const b=e.target.closest("[data-am]");if(!b&&e.target.closest("#amenu"))return;acctMenu(false);if(!b)return;acctAct(b.dataset.am)});
-function acctAct(k){if(k=="set")return openSet(true);if(k=="prof")return profOpen();if(k=="fb")return fbOpen();if(k=="pw")return auShow("chgpw");if(k=="switch")return auSignOut("login");if(k=="out")return auSignOut("welcome");
+function acctAct(k){if(k=="admin")return show("admin");if(k=="set")return openSet(true);if(k=="prof")return profOpen();if(k=="fb")return fbOpen();if(k=="pw")return auShow("chgpw");if(k=="switch")return auSignOut("login");if(k=="out")return auSignOut("welcome");
  if(k=="register"||k=="login")return auLeaveGuest(k);if(k=="leave")return auLeaveGuest("welcome")}
 addEventListener("keydown",e=>{if(e.key=="Escape"){acctMenu(false);if(AU.scr=="chgpw")auShow("")}});
 

@@ -49,7 +49,8 @@ function soIncoming(m){if(!m||!m.id)return;const mine=ON.user&&m.sender_id==ON.u
  if(!mine&&!SO.muted.includes(m.sender_id)){if(vw!="online")toast("💬 "+m.sender_name+": "+(typeof gifUrl=="function"&&gifUrl(m.body)?"sent a GIF":m.body.slice(0,60)));else sfx("premove")}}
 function soNavBadge(){const b=document.querySelector('#top nav [data-v="chat"]');if(!b)return;let e=b.querySelector(".navb");
  if(!SO.unread){if(e)e.remove();return}if(!e){e=document.createElement("em");e.className="navb";b.appendChild(e)}e.textContent=SO.unread>9?"9+":SO.unread}
-function soMsgHTML(m){const me=ON.user&&m.sender_id==ON.user.id,mu=SO.muted.includes(m.sender_id)&&!me;
+function soMsgHTML(m){if(m.sender_kind=="system")return'<div class="cm cmsys"><div class="cmh"><b>📢 MateIQ</b><small>'+soTime(m.created_at)+'</small>'+(typeof stCan=="function"&&!m.game_id&&stCan("chat.delete")?'<button class="cmx" data-sdel="'+m.id+'" title="Delete">🗑</button>':"")+'</div><div class="cmb">'+esc(String(m.body).replace(/^📢\s*/,""))+"</div></div>";
+ const me=ON.user&&m.sender_id==ON.user.id,mu=SO.muted.includes(m.sender_id)&&!me;
  if(mu)return'<div class="cm mu cmm"><small>Message from a muted player</small></div>';
  return'<div class="cm'+(me?" me":"")+'"><div class="cmh">'+(m.sender_id&&!me?'<button class="lnk hop" data-pu="'+m.sender_id+'">'+esc(m.sender_name)+"</button>":"<b>"+esc(me?"You":m.sender_name)+"</b>")+(m.sender_kind=="guest"?' <i class="cmg">guest</i>':"")+roleBadge(m.sender_role)+
   '<small>'+soTime(m.created_at)+"</small>"+staffMsgTools(m)+(!me&&m.sender_id?'<button class="cmx" data-mute="'+m.sender_id+'" title="Mute this player (only for you)">🔇</button>':"")+'</div><div class="cmb">'+(typeof gifUrl=="function"&&gifUrl(m.body)?gifImg(gifUrl(m.body)):esc(m.body))+"</div></div>"}
@@ -63,7 +64,7 @@ function soPaint(key){const arr=key=="lobby"?SO.lob:SO.game[key]||[];
 async function soSend(form,gif){const box=form.closest(".chat"),key=box.dataset.chat,inp=form.querySelector("input"),err=box.querySelector(".cherr"),body=gif||inp.value.trim();if(!body)return;
  const btn=form.querySelector("button");btn.disabled=true;err.textContent="";
  const{data,error}=await ON.sb.from("chat_messages").insert({game_id:key=="lobby"?null:key,body}).select("id,game_id,sender_id,sender_name,sender_kind,sender_role,body,created_at").single();btn.disabled=false;
- if(error){err.textContent=/too fast|Create an account|300|empty|muted/i.test(error.message)?error.message:/row-level|permission/i.test(error.message)?"You can’t post here.":"Couldn’t send — check your connection.";return}
+ if(error){err.textContent=/too fast|Create an account|characters|empty|muted|banned|locked|turned off|Slow mode|suspended/i.test(error.message)?error.message:/row-level|permission/i.test(error.message)?"You can’t post here.":"Couldn’t send — check your connection.";return}
  if(!gif){inp.value="";inp.focus()}soIncoming(data)}
 document.addEventListener("submit",e=>{const f=e.target.closest(".chf");if(!f)return;e.preventDefault();soSend(f)});
 document.addEventListener("click",e=>{const t=e.target;

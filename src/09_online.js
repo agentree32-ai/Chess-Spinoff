@@ -16,7 +16,7 @@ const mpLive=()=>!!(MP.g&&MP.g.status=="active"&&mpColor());
 const mpTurn=()=>MP.g?MP.g.fen.split(" ")[1]:"w";
 const mpInvite=c=>SITE_URL+"?join="+c;
 function mpTcText(g){if(!g.time_base)return"No clock";const m=g.time_base/60;return(m>=1?m+" min":g.time_base+" s")+(g.time_inc?" | "+g.time_inc+" s":"")}
-const MP_REASON={checkmate:"by checkmate",resign:"by resignation",timeout:"on time",stalemate:"by stalemate",agreement:"by agreement",repetition:"by threefold repetition",insufficient:"— insufficient material",fifty:"by the 50-move rule",abandoned:"— opponent left the game",aborted:"",cancelled:""};
+const MP_REASON={staff:"— decided by MateIQ staff",checkmate:"by checkmate",resign:"by resignation",timeout:"on time",stalemate:"by stalemate",agreement:"by agreement",repetition:"by threefold repetition",insufficient:"— insufficient material",fifty:"by the 50-move rule",abandoned:"— opponent left the game",aborted:"",cancelled:""};
 function mpRes(g){const c=mpColor();if(!g.result)return null;return g.result=="1/2-1/2"?"d":(g.result=="1-0")==(c=="w")?"w":"l"}
 function mpResultText(g){if(g.status=="aborted")return g.reason=="cancelled"?"Invitation cancelled":"Game aborted";const r=mpRes(g),why=MP_REASON[g.reason]||"";
  if(!mpColor())return(g.result=="1-0"?"White won":g.result=="0-1"?"Black won":"Draw")+" "+why;return(r=="w"?"You won":r=="l"?"You lost":"Draw")+" "+why}
@@ -117,7 +117,8 @@ function mpArchive(g){if(MP.saved[g.id]||g.status!="finished")return;if(arcFromO
 /* ---------- actions ---------- */
 async function mpAct(k,el){if(MP.busy&&k!="close")return;const g=MP.g;MP.busy=true;
  try{
-  if(k=="create"){const[b,i]=MP.tc.split(",").map(Number);await mpCall("create",{color:MP.col,base:b||null,inc:i||0,creature:MP.cre})}
+  if(k=="create"){const[b,i]=MP.tc.split(",").map(Number);await mpCall("create",{color:MP.col,base:b||null,inc:i||0,creature:typeof stFeat=="function"&&!stFeat("creatures")?"none":MP.cre})}
+  else if(k=="report"){const o=mpColor()=="w"?"b":"w";stReport({target:o=="w"?g.white_id:g.black_id,game:g.id,name:o=="w"?g.white_name:g.black_name,kind:"behaviour"})}
   else if(k=="crswap"){MP.sw={on:!MP.sw.on,sel:null};MP.sel=null;MP.leg=[];mpRender()}
   else if(k=="crrev"){const r=mpRev();if(r.n>0&&!(r.until>Date.now())){r.n--;r.until=Date.now()+3000;mpRender();setTimeout(mpRender,3050)}}
   else if(k=="join"){const c=(mpEl("mpcode").value||"").trim();if(!c){mpMsg("Enter the 6-character code your friend sent you.");return}await mpJoin(c)}
@@ -181,7 +182,7 @@ function mpPanel(){const g=MP.g,h='<div class="hd"><span>🌐</span>Online'+(g?'
 const MP_TCN={"0,0":["∞","Casual","No clock"],"60,0":["1 min","Bullet",""],"180,2":["3 | 2","Blitz",""],"300,0":["5 min","Blitz",""],"600,0":["10 min","Rapid",""],"900,10":["15 | 10","Rapid",""],"1800,0":["30 min","Classical",""]};
 function mpLobbyHTML(){
  const hero='<div class="olh"><div class="olic">🌐</div><div><h1>Play online</h1><p>Challenge a friend in real time. Share a code or a link — every move is checked by the server.</p></div>'+
-  (ON.user&&ON.profile?'<div class="olme">'+avHTML(P.av,P.img)+'<div><b>'+esc(ON.profile.username)+"</b><small>"+(myRating()!=null?"Rating "+myRating():onIsGuest()?"Guest · unrated":"Unrated")+"</small></div></div>":"")+"</div>";
+  (typeof stFeat=="function"&&!stFeat("online")?'<p class="annb an-warning" style="border-radius:10px">🔌 Online play is switched off right now'+(stIsStaff()?" (staff can still create games)":"")+".</p>":"")+(ON.user&&ON.profile?'<div class="olme">'+avHTML(P.av,P.img)+'<div><b>'+esc(ON.profile.username)+"</b><small>"+(myRating()!=null?"Rating "+myRating():onIsGuest()?"Guest · unrated":"Unrated")+"</small></div></div>":"")+"</div>";
  if(!ON.user)return hero+'<div class="olc olcta"><div class="olbig">♞</div><h2>Log in to play online</h2><p class="mu">Create an account to get a rating and keep your game history — or jump straight in as a guest.</p><div class="olbtns"><button class="btn" data-m="login">Log in</button><button class="btn btn2" data-m="guest">Create account or play as guest</button></div></div>';
  const col=[["w",pcs("w","k","pc"),"White"],["r",'<span class="olrnd">'+pcs("w","k","pc")+pcs("b","k","pc")+"</span>","Random"],["b",pcs("b","k","pc"),"Black"]]
   .map(([v,i,l])=>'<button data-mcol="'+v+'" class="'+(MP.col==v?"on":"")+'" aria-pressed="'+(MP.col==v)+'">'+i+"<span>"+l+"</span></button>").join("");
@@ -208,12 +209,13 @@ function mpGameHTML(){const g=MP.g,c=mpColor(),oc=c=="w"?"b":"w",act=g.status=="
  s+='<div class="sec">'+pieceCountHTML(new Chess(mpDispFen()),MP.flip?"w":"b")+"</div>";
  s+='<div id="mpmv" class="mv mpmv">'+(g.sans.length?mlist(g.sans.map(x=>({san:x})),g.start_fen,MP.vp==null?g.sans.length:MP.vp,"data-mp"):'<small class="mu" style="padding:12px;display:block">'+(c=="w"?"You have White — make the first move.":"Your opponent has White and moves first.")+"</small>")+"</div>";
  s+='<div class="ctl"><button data-mn="s" title="First move">⏮</button><button data-mn="-" title="Previous move">◀</button><button data-mn="+" title="Next move">▶</button><button data-mn="e" title="Live position">⏭</button><button data-m="flip" title="Flip board">⇅</button></div>';
- if(act&&c)s+='<div class="ctl wrap">'+(g.ply<2?'<button data-m="abort">✕ Abort</button>':'<button data-m="draw"'+(g.draw_offer?" disabled":"")+'>½ Offer draw</button>')+'<button data-m="resign">⚑ Resign</button></div>';
+ if(act&&c)s+='<div class="ctl wrap">'+(g.ply<2?'<button data-m="abort">✕ Abort</button>':'<button data-m="draw"'+(g.draw_offer?" disabled":"")+'>½ Offer draw</button>')+'<button data-m="resign">🏳 Resign</button></div>';
  if(!act){s+='<div class="sec">';
   if(g.status=="finished"&&c){if(g.rematch_offer==oc)s+='<p style="margin:0 0 4px"><b>↻ Your opponent wants a rematch</b></p><button class="btn" data-m="rematch">Accept rematch</button><button class="btn btn2" data-m="rno">Decline</button>';
    else if(g.rematch_offer==c)s+='<p class="mu" style="margin:0">Rematch offered — waiting for your opponent…</p>';else s+='<button class="btn" data-m="rematch">↻ Rematch</button>'}
   if(g.status=="finished"&&g.sans.length)s+='<button class="btn btn2" data-m="review">📈 Game Review</button><button class="btn btn2" data-m="analyse">🔍 Analyse on the board</button>';
   s+='<button class="btn btn2" data-m="lobby">✚ New online game</button></div>'}
+ if(c&&typeof stReport=="function")s+='<div class="ctl"><button data-m="report" title="Report your opponent to MateIQ staff">⚑ Report opponent</button></div>';
  return s}
 mpEl("onlob").addEventListener("click",e=>mpPanelClick(e));mpEl("onlob").addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="mpcode"){e.preventDefault();mpAct("join")}});
 mpEl("onlob").addEventListener("input",e=>{if(e.target.id=="mpcode"){const i=e.target,p=i.selectionStart;i.value=i.value.toUpperCase().replace(/[^A-Z0-9]/g,"");try{i.setSelectionRange(p,p)}catch(x){}}});
@@ -284,7 +286,7 @@ function mpCrePanelHTML(){const n=mpCreNow();if(!n)return"";const g=MP.g,me=mpCo
  return h+'<details class="crmore"><summary>Rules</summary><ul class="crr">'+d.rules.map(x=>"<li>"+x+"</li>").join("")+"</ul></details></div>"}
 function mpCreIntro(g){if(!g||!g.creature||MP.intro[g.id]||!CRE[g.creature])return;MP.intro[g.id]=1;creIntro({id:g.creature,random:g.creature_choice=="random"})}
 // lobby picker
-function mpCreLobbyHTML(){const v=MP.cre||"none",d=CRE[v];
+function mpCreLobbyHTML(){if(typeof stFeat=="function"&&!stFeat("creatures"))return"";const v=MP.cre||"none",d=CRE[v];
  const b=(k,t,st)=>'<button data-mcre="'+k+'" class="'+(v==k?"on":"")+'" aria-pressed="'+(v==k)+'"'+(st?' style="--cc:'+st+'"':"")+">"+t+"</button>";
  return'<div class="ollab">Horror creature</div><div class="olcre">'+b("none","None")+b("random","🎲 Random")+CRE_IDS.map(id=>b(id,CRE[id].ic+" "+CRE[id].n.replace("The ",""),CRE[id].col)).join("")+"</div>"+
   (d?'<div class="crd" style="--cc:'+d.col+'"><b>'+d.ic+" "+d.n+"</b><small>"+d.tag+'</small><ul class="crr">'+d.rules.map(x=>"<li>"+x+"</li>").join("")+"</ul></div>":"")+

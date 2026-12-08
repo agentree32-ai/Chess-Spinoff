@@ -248,11 +248,32 @@ Deno.serve(async (req) => {
     return Object.fromEntries((data ?? []).map((p: any) => [p.id, p.username]));
   };
   const creOf = (g: Game) => (g.creature ? { id: g.creature, seed: Number(g.creature_seed) } : null);
+  // Platform switches and sanctions (migration 0011). Staff skip maintenance and the online switch.
+  // If the tables don't exist yet, nothing is blocked.
+  const gate = async (creature?: string | null) => {
+    try {
+      const [st, sn, si] = await Promise.all([
+        db.from("app_settings").select("key,value").in("key", ["maintenance", "features"]),
+        db.from("user_sanctions").select("*").eq("user_id", uid).maybeSingle(),
+        db.rpc("staff_info", { p_user: uid }),
+      ]);
+      if (st.error) return null;
+      const S = Object.fromEntries((st.data ?? []).map((r: any) => [r.key, r.value])), staff = (si.data?.rank ?? 0) > 0, x = sn.data ?? {};
+      const until = (v: unknown) => v && (/infinity/i.test(String(v)) || Date.parse(String(v)) > Date.now());
+      if (until(x.banned_until)) return fail("Your account is suspended.", 403, { code: "banned" });
+      if (until(x.play_blocked_until)) return fail("You can’t start online games right now" + (/infinity/i.test(String(x.play_blocked_until)) ? "" : " (until " + new Date(x.play_blocked_until).toUTCString().slice(5, 22) + " UTC)") + (x.play_reason ? ". Reason: " + x.play_reason : "."), 403, { code: "blocked" });
+      if (!staff && S.maintenance?.on) return fail(S.maintenance.msg || "MateIQ is in maintenance. Please come back soon.", 503, { code: "maintenance" });
+      if (!staff && S.features?.online === false) return fail("Online play is switched off right now.", 503, { code: "offline" });
+      if (creature && creature !== "none" && S.features?.creatures === false) return fail("Horror creatures are switched off right now.", 403, { code: "creatures_off" });
+    } catch { /* settings unavailable: don't block play */ }
+    return null;
+  };
   const stale = async (id: string, msg = "The game changed — syncing.") => fail(msg, 409, { code: "stale", game: await state(id) });
 
   const action = String(body.action ?? "");
   try {
     if (action === "create") {
+      const blocked = await gate(crChoice(body.creature)); if (blocked) return blocked;
       const color = ["w", "b", "r"].includes(body.color) ? body.color : "r";
       const base = body.base == null || body.base === 0 ? null : Number(body.base);
       if (base !== null && !BASES.includes(base)) return fail("Unsupported time control");
@@ -291,6 +312,7 @@ Deno.serve(async (req) => {
       if (g.status === "active") return fail("This game already has two players.", 409, { code: "full" });
       if (g.status !== "waiting") return fail("This game has ended or was cancelled.", 410, { code: "ended" });
       if (Date.parse(g.created_at) < Date.now() - INVITE_TTL_MS) return fail("This invitation has expired. Ask for a new one.", 410, { code: "expired" });
+      const blocked = await gate(g.creature_choice); if (blocked) return blocked;
       if ((g.creature_choice ?? "none") !== "none" && String(body.creature ?? "") !== g.creature_choice)
         return fail("This room plays with a horror creature — check its rules and accept it to join.", 409, { code: "creature_accept", creature_choice: g.creature_choice });
       const cc = g.creator_color === "r" ? (crypto.getRandomValues(new Uint8Array(1))[0] < 128 ? "w" : "b") : g.creator_color;
@@ -443,6 +465,7 @@ Deno.serve(async (req) => {
         return r ? ok(r) : ok(g);
       }
       if (g.rematch_id) return ok((await state(g.rematch_id)) ?? g);
+      { const blocked = await gate(g.creature_choice); if (blocked) return blocked; }
       if (g.rematch_offer === o) {
         const ms = g.time_base ? g.time_base * 1000 : null;
         let ng: Game | null = null;

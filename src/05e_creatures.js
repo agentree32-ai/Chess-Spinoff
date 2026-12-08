@@ -21,7 +21,8 @@
 /* ===================== UI: setup, intro, panel, board effects (bot games) ===================== */
 function creNew(choice){if(!choice||choice=="none")return null;const id=CRE[choice]?choice:CRE_IDS[Math.random()*CRE_IDS.length|0];
  return{id,seed:(Math.random()*4294967296)>>>0,random:!CRE[choice],rev:{w:3,b:3},ann:-1}}
-function creSetupHTML(){const v=GS.cre||"none",pick=v!="none"&&v!="random";
+function creSetupHTML(){if(typeof stFeat=="function"&&!stFeat("creatures"))return'<label>Horror creature</label><small class="hlp">Horror creatures are switched off right now.</small>';
+ const v=GS.cre||"none",pick=v!="none"&&v!="random";
  const chip=(k,t)=>'<button data-crc="'+k+'" class="'+((k=="pick"?pick:v==k)?"on":"")+'">'+t+"</button>";
  let h='<label>Horror creature</label><div class="chips c0">'+chip("none","None")+chip("random","🎲 Random")+chip("pick","Choose…")+"</div>";
  if(v=="random")h+='<small class="hlp">One of the six creatures joins at random. You’ll see its rules before the first move.</small>';
@@ -34,7 +35,7 @@ function creIntro(c){const d=CRE[c.id];if(!d)return;const o=document.createEleme
  o.innerHTML='<div class="zpc wide"><div class="crbig">'+d.ic+"</div><h2>"+(c.random?"A creature has joined: ":"")+d.n+'</h2><p class="mu">'+d.tag+'</p><ul class="crr">'+d.rules.map(x=>"<li>"+x+"</li>").join("")+'</ul><button class="btn">I’m ready</button></div>';
  o.onclick=e=>{if(e.target==o||e.target.closest(".btn"))o.remove()};document.body.appendChild(o)}
 // called by newGame
-function creStart(o){const c=!o.trainer&&!o.fen&&!o.imp?creNew(GS.cre=="pick"?"random":GS.cre):null;GM.cre=c;g.cre=c;g._fx=null;GM.swapMode=false;GM.swapSel=null;GM.revUntil=0;if(c)creIntro(c)}
+function creStart(o){const c=!o.trainer&&!o.fen&&!o.imp&&(typeof stFeat!="function"||stFeat("creatures"))?creNew(GS.cre=="pick"?"random":GS.cre):null;GM.cre=c;g.cre=c;g._fx=null;GM.swapMode=false;GM.swapSel=null;GM.revUntil=0;if(c)creIntro(c)}
 // the creature state for what is on the board right now (live position, or a move being browsed)
 function creNow(){if(!GM.cre||RV)return null;const i=hv==null?g.H.length:hv;if(i==g.H.length)return{x:g.creCtx(),fx:g.creFx(),live:true};
  const ch=new Chess(g.fens()[i]);return{x:crCtx(GM.cre,i,ch,g.H.slice(0,i).map(h=>h.r),()=>g.fens(),()=>ch.moves({verbose:true})),live:false,get fx(){return creFx(this.x)}}}
