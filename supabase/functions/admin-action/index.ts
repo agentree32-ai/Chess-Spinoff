@@ -200,7 +200,7 @@ Deno.serve(async (req) => {
     }
     if (action === "matches.list") {
       need("match.view");
-      const { data } = await db.from("games").select("id,code,status,white_id,black_id,white_name,black_name,ply,time_base,time_inc,white_ms,black_ms,started_at,created_at,last_move_at,creature,rated")
+      const { data } = await db.from("games").select("id,code,status,white_id,black_id,white_name,black_name,ply,fen,time_base,time_inc,white_ms,black_ms,started_at,created_at,updated_at,last_move_at,creature,rated")
         .in("status", ["active", "waiting"]).order("created_at", { ascending: false }).limit(200);
       return json({ ok: true, games: data ?? [] });
     }

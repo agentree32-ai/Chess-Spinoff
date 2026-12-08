@@ -25,6 +25,7 @@ async function adminOpen(){const el=$("adminv");if(typeof viewIn=="function")vie
 async function admLoad(tab){ADM.busy=true;admRender();
  try{
   if(tab=="dash"&&stCan("analytics.view"))ADM.d.dash=await admCall("dashboard");
+  if(tab=="dash"&&stCan("match.view"))ADM.d.games=(await admCall("matches.list")).games;
   if(tab=="matches")ADM.d.games=(await admCall("matches.list")).games;
   if(tab=="reports")ADM.d.reports=(await admCall("reports.list",{status:ADM.rf=="open"?null:ADM.rf})).reports;
   if(tab=="staff")ADM.d.staff=await admCall("staff.list");
@@ -45,7 +46,7 @@ function admRender(){const el=$("adminv");if(!el||vw!="admin"||!ADM.info)return;
 function admDashHTML(){const D=ADM.d.dash,s=D?D.stats:null,on=typeof soOnline=="function"?soOnline():[];
  const staffOn=on.filter(p=>p.ro&&rankOf(p.ro)>0).length;
  const card=(n,l,ic,tab)=>'<button class="admcard" '+(tab?'data-atab="'+tab+'"':"")+'><span>'+ic+"</span><b>"+(n==null?"—":n)+"</b><small>"+l+"</small></button>";
- let h='<div class="admcards">'+card(on.length,"Online players","🟢","users")+card(s&&s.active_games,"Active matches","♟","matches")+card(s&&s.open_reports,"Pending reports"+(s&&s.escalated?" ("+s.escalated+" escalated)":""),"⚑","reports")+card(staffOn,"Staff online","🛡","staff")+"</div>";
+ let h='<div class="admcards">'+card(on.length,"Online players","🟢","users")+card(ADM.d.games?ADM.d.games.filter(g=>g.status=="active"&&!gameIdle(g)).length:s&&s.active_games,"Live matches","♟","matches")+card(s&&s.open_reports,"Pending reports"+(s&&s.escalated?" ("+s.escalated+" escalated)":""),"⚑","reports")+card(staffOn,"Staff online","🛡","staff")+"</div>";
  if(s)h+='<div class="admcards admsm">'+card(s.users,"Registered players","👥")+card(s.new_users_7d,"New this week","✨")+card(s.active_24h,"Active in 24 h","📈")+card(s.games_24h,"Games in 24 h","🏁")+card(s.messages_24h,"Chat messages in 24 h","💬")+card(s.banned,"Suspended now","⛔")+"</div>";
  else h+='<p class="mu">Platform numbers need the “analytics” permission.</p>';
  const sec=[["users","👥","User management","Search, manage and moderate players","users.view"],["matches","♟","Match control","Monitor and intervene in matches","match.view"],["chat","💬","Chat management","Messages, mutes, locks, filters and announcements","chat.delete"],
@@ -119,7 +120,7 @@ async function admUserAct(k){const U=ADM.user,p=U&&U.profile;if(!p)return;const 
 
 /* ---------- matches ---------- */
 function admMatchesHTML(){const G=ADM.d.games;if(!G)return'<div class="mpspin"></div>';
- const live=G.filter(g=>g.status=="active"),wait=G.filter(g=>g.status=="waiting");
+ const live=G.filter(g=>g.status=="active"&&!gameIdle(g)),idle=G.filter(g=>g.status=="active"&&gameIdle(g)),wait=G.filter(g=>g.status=="waiting");
  const dur=g=>g.started_at?Math.max(0,Math.round((Date.now()-Date.parse(g.started_at))/60000))+" min":"—";
  const row=g=>"<tr><td>"+admU(g.white_id,g.white_name)+"</td><td>"+admU(g.black_id,g.black_name)+'</td><td>'+mpTcText(g)+(g.creature?" · "+(CRE[g.creature]||{}).ic:"")+(g.rated?" · rated":"")+"</td><td>"+Math.ceil((g.ply||0)/2)+"</td><td>"+dur(g)+'</td><td class="admgo">'+
   (g.status=="active"?'<button class="sbtn" data-ma="watch" data-g="'+g.id+'" title="Spectate">👀</button>'+(stCan("match.spectators")?'<button class="sbtn" data-ma="specs" data-g="'+g.id+'" title="Spectators">👥</button>':""):"")+
@@ -129,7 +130,10 @@ function admMatchesHTML(){const G=ADM.d.games;if(!G)return'<div class="mpspin"><
  const tbl=L=>'<div class="admtbl"><table><tr><th>White</th><th>Black</th><th>Clock</th><th>Move</th><th>Running</th><th>Actions</th></tr>'+L.map(row).join("")+"</table></div>";
  let h='<section class="olc"><div class="sphd"><h2>♟ Live matches · '+live.length+'</h2><button class="sbtn" data-ma="refresh">↻ Refresh</button></div>'+(live.length?tbl(live):'<p class="mu">No live matches right now.</p>');
  if(ADM.specs)h+='<div class="admspec"><b>👥 Watching this match:</b> '+(ADM.specs.list.length?ADM.specs.list.map(s=>esc(s.n)+' <button class="sbtn" data-ma="kick" data-g="'+ADM.specs.gid+'" data-u="'+s.id+'">Remove</button>').join(" · "):'<span class="mu">nobody'+(ADM.specs.loading?" (checking…)":"")+"</span>")+"</div>";
- h+="</section>";if(wait.length)h+='<section class="olc"><h2>⌛ Open invitations · '+wait.length+"</h2>"+tbl(wait)+"</section>";
+ h+="</section>";
+ if(idle.length)h+='<section class="olc"><h2>💤 Idle matches · '+idle.length+'</h2><p class="mu">Still open but nobody is playing (no move for '+GAME_IDLE_MIN+'+ minutes, or a clock ran out and nobody claimed it). Hidden from “Live now”; the daily cleanup ends them after 3 days, or cancel them here.</p>'+
+  tbl(idle)+'<div class="admkv">'+idle.map(g=>"<span>"+esc((g.white_name||"?")+" vs "+(g.black_name||"?"))+': <b>'+esc(gameIdle(g))+"</b></span>").join("")+"</div></section>";
+ if(wait.length)h+='<section class="olc"><h2>⌛ Open invitations · '+wait.length+"</h2>"+tbl(wait)+"</section>";
  return h+'<p class="mu admnote">Staff can’t change positions or moves. Match decisions are limited to cancelling (no winner), removing a player (cancels the game), forced resignations/draws and declared winners (owner-level permission), and restarts — each needs a reason and is logged.</p>'}
 async function admMatchAct(k,gid,u){const g=(ADM.d.games||[]).find(x=>x.id==gid)||{id:gid};let r=null;const vs=(g.white_name||"?")+" vs "+(g.black_name||"?");
  if(k=="refresh")return admLoad("matches");

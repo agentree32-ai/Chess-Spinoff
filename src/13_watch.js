@@ -7,10 +7,18 @@ const spMe=()=>ON.user?ON.user.id:null;
 const spTurn=()=>SP.g?SP.g.fen.split(" ")[1]:"w";
 function watchOpen(){if(!SP.inited){SP.inited=true;attachBoard($("wbd"),{click:()=>{},draw:SP.dr,redraw:()=>spRender()})}
  if(SP.g)spRender();else spLoadList()}
+/* A game counts as live only while someone is actually playing it: hidden from "Live now" when
+   nothing has happened for GAME_IDLE_MIN minutes, or when the player to move ran out of time
+   over a minute ago (nobody claimed the win). Returns why it's idle, or "" if it's live. */
+const GAME_IDLE_MIN=20;
+function gameIdle(g){if(!g||g.status!="active")return"";const now=Date.now(),last=Date.parse(g.updated_at||g.last_move_at||g.started_at||g.created_at);
+ if(last&&now-last>GAME_IDLE_MIN*60000)return"no move for "+Math.round((now-last)/60000)+" min";
+ if(g.time_base&&g.ply>=2&&g.last_move_at){const wt=g.fen?String(g.fen).split(" ")[1]!="b":g.ply%2==0,ms=+(wt?g.white_ms:g.black_ms)-(now-Date.parse(g.last_move_at));if(ms<-60000)return(wt?"White":"Black")+"’s clock ran out"}
+ return""}
 async function spLoadList(){if(!ON.user||!ON.sb){spRender();return}SP.loading=true;spRender();const u=spMe();
  const{data,error}=await ON.sb.from("games").select("*")
-  .eq("status","active").neq("white_id",u).neq("black_id",u).order("updated_at",{ascending:false}).limit(30);
- SP.loading=false;SP.list=error?[]:data||[];SP.err=error?error.message:"";spPeople(SP.list.flatMap(x=>[x.white_id,x.black_id]));if(vw=="watch")spRender()}
+  .eq("status","active").neq("white_id",u).neq("black_id",u).gte("updated_at",new Date(Date.now()-GAME_IDLE_MIN*60000).toISOString()).order("updated_at",{ascending:false}).limit(40);
+ SP.loading=false;SP.list=error?[]:(data||[]).filter(g=>!gameIdle(g)).slice(0,30);SP.err=error?error.message:"";spPeople(SP.list.flatMap(x=>[x.white_id,x.black_id]));if(vw=="watch")spRender()}
 async function spPeople(ids){ids=[...new Set(ids.filter(x=>x&&!SP.ppl[x]))];if(!ids.length||!ON.sb)return;
  const{data}=await profQ("id,username,avatar,country,kind,player_stats(rating)",q=>q.in("id",ids));
  (data||[]).forEach(p=>{const s=Array.isArray(p.player_stats)?p.player_stats[0]:p.player_stats;SP.ppl[p.id]={n:p.username,av:p.avatar,im:profImg(p),fl:p.country,k:p.kind,ro:p.role,r:s?s.rating:null}});if(vw=="watch")spRender()}
