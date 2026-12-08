@@ -36,7 +36,7 @@ function applyTheme(){
 const save=()=>{try{localStorage.setItem("cset",JSON.stringify(CF))}catch(e){}};
 function applyAll(){applyTheme();render();save()}
 const sqXY=s=>{const f="abcdefgh".indexOf(s[0]),r=+s[1];return[bc=="b"?7-f:f,bc=="b"?r-1:8-r]};
-const mvAnim=r=>{if(r.c9){const c=r.c9;return[{f:r.from,t:c.kts},{f:sqn(c.rf,c.row),t:sqn(c.rt,c.row)}]}const a=[{f:r.from,t:r.to}];if(r.captured)a.push({ghost:1,sq:r.flags&&r.flags.indexOf("e")>=0?r.to[0]+r.from[1]:r.to,c:r.color=="w"?"b":"w",t:r.captured});if(/^O-O/.test(r.san||"")){const q=r.san.startsWith("O-O-O"),k=r.color=="w"?"1":"8";a.push({f:(q?"a":"h")+k,t:(q?"d":"f")+k})}return a};
+const mvAnim=r=>{if(r.swap)return[{f:r.from,t:r.to},{f:r.to,t:r.from}];if(r.c9){const c=r.c9;return[{f:r.from,t:c.kts},{f:sqn(c.rf,c.row),t:sqn(c.rt,c.row)}]}const a=[{f:r.from,t:r.to}];if(r.captured)a.push({ghost:1,sq:r.flags&&r.flags.indexOf("e")>=0?r.to[0]+r.from[1]:r.to,c:r.color=="w"?"b":"w",t:r.captured});if(/^O-O/.test(r.san||"")){const q=r.san.startsWith("O-O-O"),k=r.color=="w"?"1":"8";a.push({f:(q?"a":"h")+k,t:(q?"d":"f")+k})}return a};
 function doAnim(A,cid,fl){
  if(A===undefined){A=anim;anim=null}if(!A||!CF.an||document.hidden)return;cid=cid||"bd";if(fl===undefined)fl=bc=="b";
  const bd=$(cid);if(!bd)return;const z=bd.clientWidth/8;if(!z)return;const D=CF.an,xy=q=>{const f="abcdefgh".indexOf(q[0]),r=+q[1];return[fl?7-f:f,fl?r-1:8-r]};

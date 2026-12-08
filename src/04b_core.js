@@ -476,5 +476,5 @@ function avHTML(av,img,cls){return'<span class="av'+(cls?" "+cls:"")+'">'+(img?'
 const AVS=["🙂","😎","🤓","🦁","🐯","🐻","🐨","🐵","🦄","🐙","🦈","🐧","🦖","👑","♟","🧙","🥷","🤠","👩‍🚀","🧑‍🎓"];
 let P=Object.assign({name:"You",av:"🙂",img:"",flag:"",rating:800,rg:0,flags:1},lsGet("prof",{}));
 const psave=()=>lsSet("prof",P);
-let GS=Object.assign({pers:"bal",tcm:7,tci:15,sp:"std",op:0,fen:"",n9:-1,hc:"none",hcs:"bot",hints:1,dots:1,tb:1,pre:1,blind:0,rated:1},lsGet("gset",{}));
+let GS=Object.assign({cre:"none",pers:"bal",tcm:7,tci:15,sp:"std",op:0,fen:"",n9:-1,hc:"none",hcs:"bot",hints:1,dots:1,tb:1,pre:1,blind:0,rated:1},lsGet("gset",{}));
 const gsave=()=>lsSet("gset",GS);

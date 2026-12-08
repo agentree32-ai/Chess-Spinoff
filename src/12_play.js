@@ -26,7 +26,7 @@ function playRootHTML(){
  const card=(k,ic,t,d,pts,badge)=>'<button class="fc plc" data-pl="'+k+'"><span class="ic">'+ic+"</span><b>"+t+"</b><small>"+d+"</small>"+
   '<ul class="plpts">'+pts.map(x=>"<li>"+x+"</li>").join("")+"</ul>"+(badge?'<span class="plbdg">'+badge+"</span>":"")+'<span class="plgo">Choose →</span></button>';
  return'<div class="plh"><h1>Play</h1><p class="sub">Choose how you want to play — the settings come on the next screen.</p></div><div class="plg">'+
-  card("solo","🤖","Solo play","Play against one of eleven bots, from beginner Martin to full-strength Stockfish.",["Pick the difficulty and your colour","Time controls from bullet to classical","Standard, opening, custom or Chess960 start"],bot?"● Game in progress":"")+
+  card("solo","🤖","Solo play","Play against one of eleven bots, from beginner Martin to full-strength Stockfish.",["Pick the difficulty, colour and time control","Standard, opening, custom or Chess960 start","Optional horror creature: none, random or your pick"],bot?"● Game in progress":"")+
   card("online","🌐","Online play","Play a real person in real time. Every move is checked by the server.",["Create a private room and share the code","Join a friend’s room with their code","Clocks, draw offers and rematches"],live?"● Your game is live":wait?"● Waiting for your opponent":"")+
   card("special","✨","Special game modes","Chess with unusual rules — variants, challenges and new ways to win.",["Chess960 — ready to play","King of the Hill, Crazyhouse, Fog of War…","Four-player chess (coming soon)"],"")+
   "</div>"}

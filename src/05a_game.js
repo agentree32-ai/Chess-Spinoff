@@ -61,15 +61,17 @@ function startGame(o){if(!engStarted){engStarted=true;initEngine()}if(!ready){pe
 
 /* ---------- bots ---------- */
 const mt=ms=>tcOn?Math.max(40,Math.min(ms,T[g.turn()]/30)):ms;
+// with a creature restricting moves, tell the engine which moves it may choose from
+function creSearch(){if(!g.cre||!g.creBlock())return"";const ms=g.moves({verbose:true}).filter(m=>!m.alt);return ms.length?" searchmoves "+ms.map(m=>m.c9?m.from+m.to:m.from+m.to+(m.promotion||"")).join(" "):""}
 function engineMove(){
  if(over)return;busy=true;pend=g.fen();render();const l=LV[bot],k=pend;
  if(fb||!W||Math.random()<l[2]){setTimeout(()=>{if(g.fen()!=k||over)return;botPlay(styledRandom())},500);return}
  const t0=Date.now();
- ejob({kind:"bot",pri:3,fen:g.efen(),opts:{mpv:BST[bot].p!="bal"?4:1,elo:l[3]||0,c960:g.v9},go:(l[3]?"":"depth 24 ")+"movetime "+mt(l[4]),
+ ejob({kind:"bot",pri:3,fen:g.efen(),opts:{mpv:BST[bot].p!="bal"?4:1,elo:l[3]||0,c960:g.v9},go:(l[3]?"":"depth 24 ")+"movetime "+mt(l[4])+creSearch(),
   onDone:(bm,j)=>{if(g.fen()!=k||over)return;const mv=pickBot(bm,j);setTimeout(()=>{if(g.fen()!=k||over)return;botPlay(mv)},Math.max(60,380-(Date.now()-t0)))}})}
 function botPlay(mv){busy=false;if(!mv){const ms=g.moves({verbose:true});mv=ms[0];if(!mv)return render()}if(paused){pendBot=mv;return render()}doMove(mv)}
 function pickBot(bm,j){const ms=g.moves({verbose:true}).filter(m=>!m.alt),find=u=>u&&ms.find(m=>m.from==u.slice(0,2)&&m.to==u.slice(2,4)&&(m.promotion||"")==(u[4]||""));
- const mv=find(bm)||ms[0],st=BST[bot];if(st.p=="bal"||!mv||Math.random()<.15)return mv;
+ const mv=find(bm)||ms.slice().sort((a,b)=>(VAL[b.captured]||0)-(VAL[a.captured]||0))[0],st=BST[bot];if(st.p=="bal"||!mv||Math.random()<.15)return mv;
  const L=Object.values(j.lines||{}).filter(x=>x.pv&&x.pv[0]);if(L.length<2)return mv;const best=Math.max(...L.map(x=>x.cp)),mg=LV[bot][3]?70:30;
  let top=null,ts=-1e9;L.filter(x=>x.cp>=best-mg).forEach(x=>{const m=find(x.pv[0]);if(!m)return;const s=x.cp+persBonus(m,st);if(s>ts){ts=s;top=m}});return top||mv}
 function kingAt(t,c){const B=t.board();for(let r=0;r<8;r++)for(let f=0;f<8;f++){const x=B[r][f];if(x&&x.type=="k"&&x.color==c)return FL[f]+(8-r)}return null}
@@ -105,6 +107,7 @@ function newGame(o){o=o||{};
  if(hc!="none"){fen=handicapFen(fen,GS.hcs=="bot"?oc(me):me,hc);std=false;lbl=(lbl?lbl+" · ":"")+(GS.hcs=="bot"?"Bot":"You")+" without "+{p:"f-pawn",n:"a knight",r:"a rook",q:"the queen"}[hc]}
  g.reset(fen,{v9});pre.forEach(s=>g.move(s));const h0=g.history({verbose:true}),z=h0[h0.length-1];last=z?{from:z.from,to:z.to}:null;
  GM={start:fen,o,rated:false,hints:0,tb:0,trainer:o.trainer||null,imp:null,pers:BST[bot].p,lbl,crowns:null,v9,pre:pre.length,rdelta:null,tcText:tcLabel(tcv)};
+ if(typeof creStart=="function")creStart(o);
  updOpening();sfx("start");trainerBanner();render();if(g.turn()!=me)engineMove()}
 function tcLabel(v){const[b,i]=String(v).split(",");if(!+b)return"No timer";const m=+b/60;return(m>=1?(Number.isInteger(m)?m:m.toFixed(1))+" min":(+b)+" s")+(+i?" | "+i+" s":"")}
 function updOpening(){if(GM.imp)return;if(g.v9||g.sfen!=new Chess().fen()){opName=GM.lbl||"";return}const o=openingOf(g.fens());opName=o?o.eco+" · "+o.name:""}
@@ -114,6 +117,7 @@ function myTurn(){return!busy&&g.turn()==me}
 function click(s){
  if(RV)return varClick(s);
  if(over||!ready||hv!=null||paused)return;
+ if(typeof creClick=="function"&&creClick(s))return;
  if(!myTurn()){if(!GS.pre)return;if(psel&&s!=psel){addPre(psel,s);psel=null;return render()}const p=g.get(s);psel=p&&p.color==me?s:null;return render()}
  const m=legal.filter(x=>x.to==s);
  if(sel&&m.length)return tryMove(m);
@@ -133,7 +137,7 @@ attachBoard($("bd"),{click,drop,canDrag,draw:DRM,redraw:()=>render()});
 
 /* ---------- making moves & ending games ---------- */
 function doMove(mv){
- const r=g.move({from:mv.from,to:mv.to,promotion:mv.promotion});if(!r)return;
+ const r=g.move(mv.swap?{swap:1,from:mv.from,to:mv.to}:{from:mv.from,to:mv.to,promotion:mv.promotion});if(!r)return;
  last={from:r.from,to:r.c9?r.c9.kts:r.to};sel=null;legal=[];DRM.a=[];DRM.c={};hintA=null;
  if(tcOn)T[r.color]+=inc*1000;
  anim=hv==null&&!noAnim?mvAnim(r):null;noAnim=false;sfxMove(r,g);updOpening();
@@ -215,7 +219,7 @@ function render(){
  let h=boardHTML({B:X.board(),flip:fl,lm:LM,sel:sel||psel,dots:(GS.dots||RV)&&sel?legal:[],pm:pmq.flatMap(p=>[p.from,p.to]),hl:DRM.c,ck:ckSq(X),badge,hide})+arrowSVG(arrowList(),fl);
  if(paused&&!over)h+='<div id="go"><div><h2>⏸ Paused</h2><p>Both clocks are stopped.</p><button class="btn" data-a="resume">Resume</button></div></div>';
  else if(over&&!RV&&!goHide&&ready&&hv==null)h+=gameOverHTML();
- $("bd").innerHTML=h;$("bd").classList.toggle("blind",hide);
+ $("bd").innerHTML=h;$("bd").classList.toggle("blind",hide);if(typeof creRender=="function")creRender();
  fill("t",oc(bc),X);fill("b",bc,X);$("pcnt").innerHTML=pieceCountHTML(X,oc(bc));bar();clk();doAnim();
  const H=g.history({verbose:true}),mvb=$("mv");
  if(RV)mvb.innerHTML=mlist(RV.out,RV.fens[0],RV.vr?RV.vr.base:RV.i,"data-p",o=>'<u class="dt2" style="--c:'+CC[o.cls][0]+'">'+CC[o.cls][1]+"</u>")+'<div class="mvpad"></div>';
@@ -272,7 +276,7 @@ addEventListener("keydown",e=>{const tg=(document.activeElement||{}).tagName||""
  if(k=="ArrowLeft"||k=="ArrowRight"){hgo(k=="ArrowLeft"?"-":"+");e.preventDefault()}else if(k=="ArrowUp"||k=="Home"){hgo("s");e.preventDefault()}else if(k=="ArrowDown"||k=="End"){hgo("e");e.preventDefault()}
  else if(k=="f"||k=="F")flipB();else if(k=="h"||k=="H")hint();else if(k=="z"||k=="Z"||k=="Backspace"){if(!over)$("un").click()}else if(k=="p"||k=="P")togglePause();
  else if(k=="n"||k=="N"){if(over)newGame()}else if(k=="r"||k=="R"){if(over&&!RV)review()}else if((k=="b"||k=="B")&&GS.blind&&!peek){peek=true;render()}
- else if(k=="Escape"){sel=null;legal=[];pmq=[];psel=null;DRM.a=[];DRM.c={};render()}});
+ else if(k=="Escape"){sel=null;legal=[];pmq=[];psel=null;if(GM.cre){GM.swapMode=false;GM.swapSel=null}DRM.a=[];DRM.c={};render()}});
 addEventListener("keyup",e=>{if((e.key=="b"||e.key=="B")&&peek){peek=false;render()}});
 
 /* ===================== GAME SETUP PANEL ===================== */
@@ -283,6 +287,7 @@ function setupHTML(){bookInit();const C0=crowns(),bi=+$("lv").value,st=BST[bi],l
  h+='<label>Play as</label><div class="seg" id="seg">'+[["w","White","#fff"],["b","Black","#403d39"],["r","Random","linear-gradient(90deg,#fff 50%,#403d39 50%)"]].map(([c,t,bg])=>'<button data-c="'+c+'" class="'+($("cl").value==c?"on":"")+'"><i class="sw" style="background:'+bg+'"></i>'+t+"</button>").join("")+"</div>";
  h+='<label for="tc">Time control</label><select id="tc">'+[["0","No timer"],["60,0","1 min · Bullet"],["120,1","2 | 1 · Bullet"],["180,0","3 min · Blitz"],["180,2","3 | 2 · Blitz"],["300,0","5 min · Blitz"],["300,3","5 | 3 · Blitz"],["600,0","10 min · Rapid"],["600,5","10 | 5 · Rapid"],["900,10","15 | 10 · Rapid"],["1800,0","30 min · Classical"],["c","Custom…"]].map(([v,t])=>'<option value="'+v+'"'+(TCV==v?" selected":"")+">"+t+"</option>").join("")+"</select>";
  if(TCV=="c")h+='<div class="pzr cus"><div><label>Minutes</label><input type="number" min="0.25" max="180" step="0.25" data-gn="tcm" value="'+GS.tcm+'"></div><div><label>Increment (s)</label><input type="number" min="0" max="60" step="1" data-gn="tci" value="'+GS.tci+'"></div></div>';
+ h+=creSetupHTML();
  h+='<details class="more"'+(SETOPEN?" open":"")+'><summary>More options</summary>';
  h+='<label>Starting position</label><div class="chips c0">'+ch("sp","std","Standard",GS.sp=="std")+ch("sp","open","Opening",GS.sp=="open")+ch("sp","fen","Custom FEN",GS.sp=="fen")+ch("sp","960","Chess960",GS.sp=="960")+"</div>";
  if(GS.sp=="open"){h+='<select data-gs="op">'+BK.list.map((e,i)=>'<option value="'+i+'"'+(GS.op==i?" selected":"")+">"+e.eco+" "+esc(e.name)+"</option>").join("")+'</select><small class="hlp">Starts after '+esc((BK.list[GS.op]||BK.list[0]).sans.join(" "))+"</small>"}
