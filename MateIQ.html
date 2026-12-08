@@ -538,6 +538,14 @@ kbd{display:inline-block;min-width:20px;padding:2px 6px;border-radius:4px;backgr
 .crtag{margin:6px 0;padding:6px 10px;border-radius:8px;background:var(--pl);border-left:3px solid var(--cc,#a06cd5);font-weight:700;font-size:13px}
 .crall{font-size:13px;line-height:1.7}
 .crbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.crbtns .btn{flex:1;min-width:140px;margin:0}
+
+/* staff roles */
+.rbadge{display:inline-block;font:800 9.5px/1 inherit;letter-spacing:.06em;padding:3px 5px;border-radius:5px;vertical-align:middle;margin-left:4px;font-style:normal;color:#fff}
+.rb-dev{background:linear-gradient(135deg,#d64545,#9b2bd6)}
+.rb-helper{background:#2f7fd6}
+h1 .rbadge{font-size:12px;padding:4px 7px;vertical-align:4px}
+.stf h2{font-size:17px;margin:0 0 6px}
+.stfb{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="sdefs"><filter id="fWood" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".02 .45" numOctaves="3" seed="2" result="n"/><feColorMatrix in="n" values="0 0 0 0 .28 0 0 0 0 .14 0 0 0 0 .05 0 0 0 -1.4 .95" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="g2"/><feBlend in="g2" in2="SourceGraphic" mode="multiply"/></filter>
 <filter id="fMarble" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="4" seed="9" result="n"/><feColorMatrix in="n" values="0 0 0 0 .25 0 0 0 0 .27 0 0 0 0 .33 1 0 0 0 0" result="a"/><feComponentTransfer in="a" result="v"><feFuncA type="table" tableValues="0 0 0 0 .6 0 0 0 0 0"/></feComponentTransfer><feComposite in="v" in2="SourceAlpha" operator="in" result="v2"/><feBlend in="v2" in2="SourceGraphic" mode="multiply"/></filter>
@@ -1121,7 +1129,7 @@ function onEmit(ev){ON.subs.forEach(f=>{try{f(ev)}catch(e){console.error(e)}})}
 function onIsGuest(){return !!(ON.user&&(ON.user.is_anonymous||(ON.profile&&ON.profile.kind=="guest")))}
 function onName(){return ON.profile?ON.profile.username:""}
 async function onLoadProfile(){if(!ON.user){ON.profile=ON.stats=null;return}
- const{data,error}=await ON.sb.from("profiles").select("id,username,kind,avatar,country,bio,created_at,last_seen,player_stats(games,wins,losses,draws,rating,win_rate)").eq("id",ON.user.id).maybeSingle();
+ const{data,error}=await ON.sb.from("profiles").select("id,username,kind,avatar,country,bio,role,chat_muted_until,created_at,last_seen,player_stats(games,wins,losses,draws,rating,win_rate)").eq("id",ON.user.id).maybeSingle();
  if(error){ON.err=error.message;console.warn("MateIQ profile:",error.message);return}
  ON.err="";ON.profile=data;ON.stats=data?(Array.isArray(data.player_stats)?data.player_stats[0]:data.player_stats)||null:null}
 async function onAuthChanged(ev,session){ON.user=session?session.user:null;await onLoadProfile();ON.ready=true;onEmit(ev)}
@@ -2765,8 +2773,8 @@ function mpSet(g,sn){if(!g)return;if(sn)MP.skew=Date.parse(sn)-Date.now();const 
  if(g.rematch_id&&!o.rematch_id){toast("↻ Rematch starting…");mpOpenGame(g.rematch_id);return}
  mpRender();if(MP.pmq.length&&mpCanMove())setTimeout(mpRunPre,40)}
 async function mpPeople(g){const ids=[g.white_id,g.black_id,g.creator_id].filter(Boolean);if(!ids.length)return;
- const{data}=await ON.sb.from("profiles").select("id,username,avatar,country,kind,player_stats(rating)").in("id",ids);
- (data||[]).forEach(p=>{const s=Array.isArray(p.player_stats)?p.player_stats[0]:p.player_stats;MP.ppl[p.id]={n:p.username,av:p.avatar,fl:p.country,k:p.kind,r:s?s.rating:null}});mpRender()}
+ const{data}=await ON.sb.from("profiles").select("id,username,avatar,country,kind,role,player_stats(rating)").in("id",ids);
+ (data||[]).forEach(p=>{const s=Array.isArray(p.player_stats)?p.player_stats[0]:p.player_stats;MP.ppl[p.id]={n:p.username,av:p.avatar,fl:p.country,k:p.kind,ro:p.role,r:s?s.rating:null}});mpRender()}
 async function mpOpenGame(id){try{const d=await mpCall("sync",{game_id:id});if(d&&d.game&&(!MP.g||MP.g.id!=d.game.id))mpSet(d.game,d.server_now)}catch(e){toast(e.message)}}
 function mpLeave(){mpUnsub();MP.g=null;MP.pmq=[];MP.psel=null;MP.pend=null;MP.vp=null;if(vw=="online")mpRender();mpLoadList()}
 
@@ -2876,7 +2884,7 @@ function mpBar(c,X){const g=MP.g,id=g&&(c=="w"?g.white_id:g.black_id),p=id&&MP.p
  const name=nm||(g&&g.status=="waiting"?"Waiting for opponent…":c=="w"?"White":"Black");
  const tag=p?(p.k=="guest"?'<span class="rt">Guest</span>':p.r!=null?'<span class="rt">('+p.r+")</span>":""):"";
  const dot=g&&g.status=="active"&&!me&&MP.opOn!=null?'<i class="mpdot'+(MP.opOn?" on":"")+'" title="'+(MP.opOn?"Connected":"Disconnected")+'"></i>':"";
- return avHTML(p?p.av:(nm?"🙂":"⌛"))+'<div class="pi"><div class="pn"><b>'+esc(name)+"</b>"+(me?' <span class="mu">(you)</span>':"")+tag+(p&&p.fl?flagHTML(p.fl):"")+dot+"</div>"+(g&&X&&g.status!="waiting"?'<div class="cp">'+capHTML(X,c,g.start_fen||SFEN)+"</div>":"")+"</div>"+(g&&g.time_base?'<span class="clk" id="mpclk'+c+'"></span>':"")}
+ return avHTML(p?p.av:(nm?"🙂":"⌛"))+'<div class="pi"><div class="pn"><b>'+esc(name)+"</b>"+roleBadge(p&&p.ro)+(me?' <span class="mu">(you)</span>':"")+tag+(p&&p.fl?flagHTML(p.fl):"")+dot+"</div>"+(g&&X&&g.status!="waiting"?'<div class="cp">'+capHTML(X,c,g.start_fen||SFEN)+"</div>":"")+"</div>"+(g&&g.time_base?'<span class="clk" id="mpclk'+c+'"></span>':"")}
 /* Only touch the DOM when the markup really changed: rebuilding the side panel on every
    update reset the move list's scroll position and made it jump after each move. */
 function mpPut(el,h){if(!el||el._mpH===h&&el.innerHTML!=="")return false;el._mpH=h;el.innerHTML=h;return true}
@@ -3051,7 +3059,7 @@ async function histTrend(){if(!ON.user)return;const u=ON.user.id;
  const{data}=await ON.sb.from("games").select("ended_at,white_id,white_rating,white_delta,black_rating,black_delta").eq("status","finished").eq("rated",true).or("white_id.eq."+u+",black_id.eq."+u).order("ended_at",{ascending:false}).limit(40);
  const d=(data||[]).reverse();HIST.trend=d.length?[d[0].white_id==u?d[0].white_rating:d[0].black_rating].concat(d.map(g=>g.white_id==u?g.white_rating+g.white_delta:g.black_rating+g.black_delta)):[];profRender()}
 async function profLoad(uid){HIST.p=null;HIST.err="";profRender();
- const{data,error}=await ON.sb.from("profiles").select("id,username,kind,avatar,country,bio,created_at,last_seen,player_stats(games,wins,losses,draws,rating,win_rate)").eq("id",uid).maybeSingle();
+ const{data,error}=await ON.sb.from("profiles").select("id,username,kind,avatar,country,bio,role,chat_muted_until,created_at,last_seen,player_stats(games,wins,losses,draws,rating,win_rate)").eq("id",uid).maybeSingle();
  if(error||!data){HIST.err=error?error.message:"This player doesn’t exist anymore. Guest accounts are removed after a week without play.";return profRender()}
  const s=Array.isArray(data.player_stats)?data.player_stats[0]:data.player_stats;HIST.p=Object.assign({},data,{s:s||{games:0,wins:0,losses:0,draws:0,rating:1200,win_rate:0}});profRender()}
 
@@ -3074,11 +3082,11 @@ function profRender(){if(vw!="profile")return;const el=hEl("prof");
  const p=HIST.p,own=HIST.uid==ON.user.id;
  if(!p){el.innerHTML='<div class="pfw"><section class="olc">'+(HIST.err?'<p>'+esc(HIST.err)+'</p><button class="btn btn2" data-v="home">Back home</button>':'<div class="mpspin"></div>')+"</section></div>";return}
  const s=p.s,on=Date.now()-Date.parse(p.last_seen)<180000,guest=p.kind=="guest",n=s.games||0,pct=v=>n?Math.round(100*v/n):0;
- const head='<section class="olc pfh"><div class="pfav">'+avHTML(own?P.av:p.avatar,own?P.img:"")+'</div><div class="pfid"><h1>'+esc(p.username)+(p.country?" "+flagHTML(p.country):"")+'</h1><div class="pfmeta">'+
+ const head='<section class="olc pfh"><div class="pfav">'+avHTML(own?P.av:p.avatar,own?P.img:"")+'</div><div class="pfid"><h1>'+esc(p.username)+(p.country?" "+flagHTML(p.country):"")+roleBadge(p.role)+'</h1><div class="pfmeta">'+
   (guest?'<span class="agb">Guest</span>':'<span class="pfk">'+(p.kind=="username"?"Username account":"Member")+"</span>")+'<span class="pfon'+(on?" on":"")+'">'+(on?"● Online now":"Last seen "+histAgo(p.last_seen))+'</span><span class="mu">Joined '+new Date(p.created_at).toLocaleDateString(undefined,{month:"long",year:"numeric"})+"</span></div>"+
   (own&&HIST.bioEdit?'<div class="pfbio"><textarea id="pfbio" maxlength="200" rows="3" placeholder="A few words about you and your chess (max 200 characters)">'+esc(p.bio||"")+'</textarea><div class="olbtns"><button class="sbtn" data-pa="biosave">Save</button><button class="sbtn" data-pa="biocancel">Cancel</button></div></div>':
    (p.bio?'<p class="pfbt">'+esc(p.bio)+"</p>":own?'<p class="pfbt mu">No bio yet.</p>':""))+
-  (own?'<div class="olbtns pfbtn">'+(!HIST.bioEdit?'<button class="sbtn" data-pa="bio">✎ '+(p.bio?"Edit bio":"Add a bio")+"</button>":"")+'<button class="sbtn" data-pa="look">🎨 Avatar &amp; country</button><button class="sbtn" data-pa="play">🌐 Play online</button></div>':"")+"</div></section>";
+  (own?'<div class="olbtns pfbtn">'+(!HIST.bioEdit?'<button class="sbtn" data-pa="bio">✎ '+(p.bio?"Edit bio":"Add a bio")+"</button>":"")+'<button class="sbtn" data-pa="look">🎨 Avatar &amp; country</button><button class="sbtn" data-pa="play">🌐 Play online</button></div>':"")+"</div></section>"+staffProfHTML(p,own);
  const stats=guest?'<section class="olc"><p class="adisc" style="margin:0">'+GUEST_NOTE+" Guest games are unrated and don’t count towards statistics.</p></section>":
   '<section class="pfst"><div class="olc pft pfr"><small>Online rating</small><b>'+s.rating+'</b><div class="pftr">'+(own?trendSVG(HIST.trend):"")+'</div></div>'+
   '<div class="olc pft"><small>Games</small><b>'+n+'</b><div class="wdl" title="Wins / draws / losses"><i class="w" style="width:'+pct(s.wins)+'%"></i><i class="d" style="width:'+pct(s.draws)+'%"></i><i class="l" style="width:'+pct(s.losses)+'%"></i></div><small class="mu">'+s.wins+" W · "+s.draws+" D · "+s.losses+" L</small></div>"+
@@ -3122,15 +3130,15 @@ const soTime=t=>new Date(t).toLocaleTimeString(undefined,{hour:"2-digit",minute:
 function soStart(){soStop();if(!ON.user||!ON.sb)return;
  const p=ON.sb.channel("mateiq-online",{config:{presence:{key:ON.user.id}}});
  p.on("presence",{event:"sync"},()=>{SO.people=p.presenceState();soProfiles()}).subscribe(s=>{if(s=="SUBSCRIBED")soTrack(true)});SO.pres=p;
- const c=ON.sb.channel("mateiq-chat").on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},x=>soIncoming(x.new)).subscribe();SO.chat=c;
+ const c=ON.sb.channel("mateiq-chat").on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},x=>soIncoming(x.new)).on("postgres_changes",{event:"DELETE",schema:"public",table:"chat_messages"},x=>soRemoved(x.old&&x.old.id)).subscribe();SO.chat=c;
  soBtn()}
 function soStop(){[SO.pres,SO.chat].forEach(c=>{if(c)try{ON.sb.removeChannel(c)}catch(e){}});SO.pres=SO.chat=null;SO.people={};SO.lob=[];SO.lobLoaded=false;SO.game={};SO.unread=0;soNavBadge()}
 function soTrack(force){const g=typeof mpLive=="function"&&mpLive()?1:0;if(!SO.pres||(!force&&g===SO.live))return;SO.live=g;SO.pres.track({g,at:Date.now()})}
 setInterval(()=>soTrack(false),3000);
 async function soProfiles(){const ids=Object.keys(SO.people).filter(id=>/^[0-9a-f-]{36}$/i.test(id)&&!SO.prof[id]);
  if(ids.length){clearTimeout(SO.pT);await new Promise(r=>SO.pT=setTimeout(r,250));
-  const{data}=await ON.sb.from("profiles").select("id,username,avatar,country,kind,player_stats(rating)").in("id",ids.slice(0,200));
-  (data||[]).forEach(p=>{const s=Array.isArray(p.player_stats)?p.player_stats[0]:p.player_stats;SO.prof[p.id]={n:p.username,av:p.avatar,fl:p.country,k:p.kind,r:s?s.rating:null}})}
+  const{data}=await ON.sb.from("profiles").select("id,username,avatar,country,kind,role,player_stats(rating)").in("id",ids.slice(0,200));
+  (data||[]).forEach(p=>{const s=Array.isArray(p.player_stats)?p.player_stats[0]:p.player_stats;SO.prof[p.id]={n:p.username,av:p.avatar,fl:p.country,k:p.kind,ro:p.role,r:s?s.rating:null}})}
  soBtn();if(SO.open)soPeopleRender();if(vw=="chat")chatSide()}
 function soOnline(){return Object.keys(SO.people).filter(id=>SO.prof[id]).map(id=>Object.assign({id,g:(SO.people[id][0]||{}).g},SO.prof[id]))
  .sort((a,b)=>(a.id==ON.user.id?-1:b.id==ON.user.id?1:0)||(a.k=="guest")-(b.k=="guest")||(b.r||0)-(a.r||0))}
@@ -3138,7 +3146,7 @@ function soBtn(){const b=soEl("onlc"),c=soEl("chatbtn");if(!b)return;if(!ON.user
  b.innerHTML='<i class="sodot"></i><b>'+n+'</b><span class="sol">online</span>';b.title=n+" player"+(n==1?"":"s")+" online";
  if(c){c.hidden=false;c.classList.toggle("on",!!SO.chOpen);c.innerHTML='<span class="chi">💬</span><span class="sol">Chat</span>'+(SO.unread?'<em class="sounr">'+(SO.unread>9?"9+":SO.unread)+"</em>":"");
   c.title=SO.unread?SO.unread+" new message"+(SO.unread==1?"":"s")+" in the live chat":"Live chat"}}
-function soPeopleListHTML(L){return'<div class="soppl">'+(L.length?L.map(p=>'<div class="sop">'+avHTML(p.av)+'<div class="sopn"><span><button class="lnk hop" data-pu="'+p.id+'">'+esc(p.n)+"</button>"+(p.id==ON.user.id?' <span class="mu">(you)</span>':"")+(p.fl?" "+flagHTML(p.fl):"")+'</span><small>'+(p.k=="guest"?"Guest":p.r!=null?"Rating "+p.r:"")+"</small></div>"+
+function soPeopleListHTML(L){return'<div class="soppl">'+(L.length?L.map(p=>'<div class="sop">'+avHTML(p.av)+'<div class="sopn"><span><button class="lnk hop" data-pu="'+p.id+'">'+esc(p.n)+"</button>"+roleBadge(p.ro)+(p.id==ON.user.id?' <span class="mu">(you)</span>':"")+(p.fl?" "+flagHTML(p.fl):"")+'</span><small>'+(p.k=="guest"?"Guest":p.r!=null?"Rating "+p.r:"")+"</small></div>"+
   '<span class="sost'+(p.g?" ig":"")+'">'+(p.g?"♟ In a game":"● Online")+"</span>"+(SO.muted.includes(p.id)&&p.id!=ON.user.id?'<button class="sbtn" data-unmute="'+p.id+'" title="Show their chat messages again">Unmute</button>':"")+"</div>").join(""):'<p class="mu" style="padding:0 6px">Nobody else is online right now.</p>')+"</div>"}
 function soPeopleRender(){const L=soOnline();
  soEl("sopeople").innerHTML='<div class="sohd">'+L.length+" player"+(L.length==1?"":"s")+" online now</div>"+soPeopleListHTML(L)+
@@ -3146,10 +3154,10 @@ function soPeopleRender(){const L=soOnline();
 
 /* ---------- chat messages ---------- */
 async function soLoadLobby(){if(SO.lobLoaded||!ON.user)return;SO.lobLoaded=true;
- const{data,error}=await ON.sb.from("chat_messages").select("id,game_id,sender_id,sender_name,sender_kind,body,created_at").is("game_id",null).order("created_at",{ascending:false}).limit(80);
+ const{data,error}=await ON.sb.from("chat_messages").select("id,game_id,sender_id,sender_name,sender_kind,sender_role,body,created_at").is("game_id",null).order("created_at",{ascending:false}).limit(80);
  if(error){SO.lobLoaded=false;return}soMerge(SO.lob,(data||[]).reverse());soPaint("lobby")}
 async function soLoadGame(id){if(!ON.user||SO.game[id])return;SO.game[id]=[];
- const{data}=await ON.sb.from("chat_messages").select("id,game_id,sender_id,sender_name,sender_kind,body,created_at").eq("game_id",id).order("created_at",{ascending:true}).limit(200);
+ const{data}=await ON.sb.from("chat_messages").select("id,game_id,sender_id,sender_name,sender_kind,sender_role,body,created_at").eq("game_id",id).order("created_at",{ascending:true}).limit(200);
  soMerge(SO.game[id],data||[]);soPaint(id)}
 function soMerge(arr,rows){const have=new Set(arr.map(m=>m.id));rows.forEach(m=>{if(!have.has(m.id)){arr.push(m);have.add(m.id)}});arr.sort((a,b)=>a.id-b.id);if(arr.length>300)arr.splice(0,arr.length-300)}
 function soIncoming(m){if(!m||!m.id)return;const mine=ON.user&&m.sender_id==ON.user.id;
@@ -3161,8 +3169,8 @@ function soNavBadge(){const b=document.querySelector('#top nav [data-v="chat"]')
  if(!SO.unread){if(e)e.remove();return}if(!e){e=document.createElement("em");e.className="navb";b.appendChild(e)}e.textContent=SO.unread>9?"9+":SO.unread}
 function soMsgHTML(m){const me=ON.user&&m.sender_id==ON.user.id,mu=SO.muted.includes(m.sender_id)&&!me;
  if(mu)return'<div class="cm mu cmm"><small>Message from a muted player</small></div>';
- return'<div class="cm'+(me?" me":"")+'"><div class="cmh">'+(m.sender_id&&!me?'<button class="lnk hop" data-pu="'+m.sender_id+'">'+esc(m.sender_name)+"</button>":"<b>"+esc(me?"You":m.sender_name)+"</b>")+(m.sender_kind=="guest"?' <i class="cmg">guest</i>':"")+
-  '<small>'+soTime(m.created_at)+"</small>"+(!me&&m.sender_id?'<button class="cmx" data-mute="'+m.sender_id+'" title="Mute this player (only for you)">🔇</button>':"")+'</div><div class="cmb">'+(typeof gifUrl=="function"&&gifUrl(m.body)?gifImg(gifUrl(m.body)):esc(m.body))+"</div></div>"}
+ return'<div class="cm'+(me?" me":"")+'"><div class="cmh">'+(m.sender_id&&!me?'<button class="lnk hop" data-pu="'+m.sender_id+'">'+esc(m.sender_name)+"</button>":"<b>"+esc(me?"You":m.sender_name)+"</b>")+(m.sender_kind=="guest"?' <i class="cmg">guest</i>':"")+roleBadge(m.sender_role)+
+  '<small>'+soTime(m.created_at)+"</small>"+staffMsgTools(m)+(!me&&m.sender_id?'<button class="cmx" data-mute="'+m.sender_id+'" title="Mute this player (only for you)">🔇</button>':"")+'</div><div class="cmb">'+(typeof gifUrl=="function"&&gifUrl(m.body)?gifImg(gifUrl(m.body)):esc(m.body))+"</div></div>"}
 function soChatHTML(key,ph){const guestLobby=key=="lobby"&&onIsGuest();
  return'<div class="chat" data-chat="'+key+'"><div class="chl" aria-live="polite"></div>'+
   (guestLobby?'<div class="chno">Create an account to post in the live chat. <button class="lnk" style="margin:0" onclick="auLeaveGuest(\'register\')">Create account</button></div>':
@@ -3172,8 +3180,8 @@ function soPaint(key){const arr=key=="lobby"?SO.lob:SO.game[key]||[];
   l.innerHTML=arr.length?arr.map(soMsgHTML).join(""):'<p class="mu chempty">'+(key=="lobby"?"No messages yet — say hi to everyone online 👋":"Chat with your opponent here. Be nice! ♟")+"</p>";if(atEnd||!l.dataset.init){l.scrollTop=l.scrollHeight;l.dataset.init=1}})}
 async function soSend(form,gif){const box=form.closest(".chat"),key=box.dataset.chat,inp=form.querySelector("input"),err=box.querySelector(".cherr"),body=gif||inp.value.trim();if(!body)return;
  const btn=form.querySelector("button");btn.disabled=true;err.textContent="";
- const{data,error}=await ON.sb.from("chat_messages").insert({game_id:key=="lobby"?null:key,body}).select("id,game_id,sender_id,sender_name,sender_kind,body,created_at").single();btn.disabled=false;
- if(error){err.textContent=/too fast|Create an account|300|empty/i.test(error.message)?error.message:/row-level|permission/i.test(error.message)?"You can’t post here.":"Couldn’t send — check your connection.";return}
+ const{data,error}=await ON.sb.from("chat_messages").insert({game_id:key=="lobby"?null:key,body}).select("id,game_id,sender_id,sender_name,sender_kind,sender_role,body,created_at").single();btn.disabled=false;
+ if(error){err.textContent=/too fast|Create an account|300|empty|muted/i.test(error.message)?error.message:/row-level|permission/i.test(error.message)?"You can’t post here.":"Couldn’t send — check your connection.";return}
  if(!gif){inp.value="";inp.focus()}soIncoming(data)}
 document.addEventListener("submit",e=>{const f=e.target.closest(".chf");if(!f)return;e.preventDefault();soSend(f)});
 document.addEventListener("click",e=>{const t=e.target;
@@ -3292,8 +3300,8 @@ async function spLoadList(){if(!ON.user||!ON.sb){spRender();return}SP.loading=tr
   .eq("status","active").neq("white_id",u).neq("black_id",u).order("updated_at",{ascending:false}).limit(30);
  SP.loading=false;SP.list=error?[]:data||[];SP.err=error?error.message:"";spPeople(SP.list.flatMap(x=>[x.white_id,x.black_id]));if(vw=="watch")spRender()}
 async function spPeople(ids){ids=[...new Set(ids.filter(x=>x&&!SP.ppl[x]))];if(!ids.length||!ON.sb)return;
- const{data}=await ON.sb.from("profiles").select("id,username,avatar,country,kind,player_stats(rating)").in("id",ids);
- (data||[]).forEach(p=>{const s=Array.isArray(p.player_stats)?p.player_stats[0]:p.player_stats;SP.ppl[p.id]={n:p.username,av:p.avatar,fl:p.country,k:p.kind,r:s?s.rating:null}});if(vw=="watch")spRender()}
+ const{data}=await ON.sb.from("profiles").select("id,username,avatar,country,kind,role,player_stats(rating)").in("id",ids);
+ (data||[]).forEach(p=>{const s=Array.isArray(p.player_stats)?p.player_stats[0]:p.player_stats;SP.ppl[p.id]={n:p.username,av:p.avatar,fl:p.country,k:p.kind,ro:p.role,r:s?s.rating:null}});if(vw=="watch")spRender()}
 async function spWatch(id){const{data,error}=await ON.sb.from("games").select("*").eq("id",id).maybeSingle();
  if(error||!data)return toast("That game isn’t available any more");
  if(spMe()&&(data.white_id==spMe()||data.black_id==spMe())){toast("That’s your own game — opening it in Online");return show("online")}
@@ -3319,7 +3327,7 @@ setInterval(()=>{if(vw=="watch"&&!SP.g&&ON.user&&!document.hidden)spLoadList()},
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SP.g&&vw=="watch")spResync()});
 function spName(c){const g=SP.g,id=c=="w"?g.white_id:g.black_id,p=SP.ppl[id];return{nm:(c=="w"?g.white_name:g.black_name)||(p&&p.n)||(c=="w"?"White":"Black"),p}}
 function spBar(c,X){const g=SP.g,{nm,p}=spName(c),r=g.rated?(c=="w"?g.white_rating:g.black_rating):p&&p.r;
- return avHTML(p?p.av:"🙂")+'<div class="pi"><div class="pn"><b>'+esc(nm)+"</b>"+(p&&p.k=="guest"?'<span class="rt">Guest</span>':r!=null?'<span class="rt">('+r+")</span>":"")+(p&&p.fl?flagHTML(p.fl):"")+'</div><div class="cp">'+capHTML(X,c,g.start_fen)+"</div></div>"+(g.time_base?'<span class="clk" id="spclk'+c+'"></span>':"")}
+ return avHTML(p?p.av:"🙂")+'<div class="pi"><div class="pn"><b>'+esc(nm)+"</b>"+roleBadge(p&&p.ro)+(p&&p.k=="guest"?'<span class="rt">Guest</span>':r!=null?'<span class="rt">('+r+")</span>":"")+(p&&p.fl?flagHTML(p.fl):"")+'</div><div class="cp">'+capHTML(X,c,g.start_fen)+"</div></div>"+(g.time_base?'<span class="clk" id="spclk'+c+'"></span>':"")}
 function spResult(g){if(g.status=="active")return(spTurn()=="w"?"White":"Black")+" to move"+(new Chess(g.fen).in_check()?" · check!":"");
  if(g.status=="aborted")return"Game aborted";return(g.result=="1-0"?"White won":g.result=="0-1"?"Black won":"Draw")+" "+(MP_REASON[g.reason]||"")}
 function spListHTML(){const hero='<div class="olh"><div class="olic">👀</div><div><h1>Watch live games</h1><p>Follow other players’ online games move by move. You can’t see their private chat, and your own games aren’t listed here.</p></div></div>';
@@ -3395,6 +3403,50 @@ document.addEventListener("input",e=>{const q=e.target.closest(".gifq");if(!q)re
 document.addEventListener("submit",e=>{const f=e.target.closest(".gifl");if(!f)return;e.preventDefault();const box=f.closest(".chat"),inp=f.querySelector("input"),u=gifFromLink(inp.value),err=box.querySelector(".cherr");
  if(!u){err.textContent="That isn’t a GIPHY or Tenor GIF link.";return}err.textContent="";inp.value="";gifClose(box);soSend(box.querySelector(".chf"),"gif:"+u)});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){const p=e.target.closest&&e.target.closest(".gifp");if(p)p.hidden=true}});
+
+/* ===================== STAFF ROLES (Dev / Helper) =====================
+   profiles.role is 'dev', 'helper' or empty. Players can't change it: only a dev can (through the
+   database function staff_set_role) or the owner in Supabase. Every staff action below is checked
+   again by the database (migration 0009) and logged in private.staff_log — these buttons only call it. */
+const ROLES={dev:{t:"DEV",n:"Developer",r:2},helper:{t:"HELPER",n:"Helper",r:1}};
+const rankOf=r=>ROLES[r]?ROLES[r].r:0;
+const myRank=()=>rankOf(ON.profile&&ON.profile.role);
+function roleBadge(r){const d=ROLES[r];return d?' <i class="rbadge rb-'+r+'" title="MateIQ '+d.n+'">'+d.t+"</i>":""}
+// tools on a live-chat message (staff only; never in private game chats)
+function staffMsgTools(m){if(m.game_id||myRank()<1||!m.sender_id||!ON.user)return"";const me=m.sender_id==ON.user.id;
+ if(!me&&rankOf(m.sender_role)>=myRank())return"";
+ return'<button class="cmx" data-sdel="'+m.id+'" title="Delete this message for everyone (staff)">🗑</button>'+(me?"":'<button class="cmx" data-smute="'+m.sender_id+'" data-sname="'+esc(m.sender_name)+'" title="Chat-mute this player (staff)">⛔</button>')}
+// a message was deleted (by staff, or the nightly cleanup): drop it everywhere
+function soRemoved(id){if(!id)return;const f=a=>{const i=a.findIndex(m=>m.id==id);if(i<0)return false;a.splice(i,1);return true};
+ if(f(SO.lob))soPaint("lobby");Object.keys(SO.game).forEach(k=>{if(f(SO.game[k]))soPaint(k)})}
+const STAFF_MUTE=[[10,"10 min"],[60,"1 hour"],[1440,"24 hours"],[10080,"7 days"]];
+function staffMutePop(uid,name){const o=document.createElement("div");o.className="zpop";
+ o.innerHTML='<div class="zpc"><h2>⛔ Chat-mute '+esc(name||"this player")+'</h2><p class="mu">They can’t post in any chat until the mute ends. Staff actions are logged.</p><div class="stfb">'+
+  STAFF_MUTE.map(([m,l])=>'<button class="btn btn2" data-mm="'+m+'">'+l+"</button>").join("")+'</div><button class="btn" data-mm="x">Cancel</button></div>';
+ o.onclick=e=>{const b=e.target.closest("[data-mm]");if(e.target==o||(b&&b.dataset.mm=="x"))return o.remove();if(b){o.remove();staffMute(uid,+b.dataset.mm,name)}};document.body.appendChild(o)}
+async function staffMute(uid,min,name){const{error}=await ON.sb.rpc("staff_mute",{p_user:uid,p_minutes:min});if(error)return toast("⚠ "+error.message);
+ toast(min?"⛔ "+(name||"Player")+" is muted for "+STAFF_MUTE.find(x=>x[0]==min)[1]:"✅ "+(name||"Player")+" can chat again");if(vw=="profile"&&HIST.p&&HIST.p.id==uid)profLoad(uid)}
+async function staffDel(id){if(!confirm("Delete this message for everyone?"))return;const{error}=await ON.sb.rpc("staff_delete_message",{p_id:+id});
+ if(error)return toast("⚠ "+error.message);soRemoved(+id);toast("🗑 Message deleted")}
+async function staffRole(uid,role,name){if(!confirm(role?"Make "+name+" a "+ROLES[role].n+"?":"Remove "+name+"’s staff role?"))return;
+ const{error}=await ON.sb.rpc("staff_set_role",{p_user:uid,p_role:role});if(error)return toast("⚠ "+error.message);toast("✅ Role updated");profLoad(uid)}
+// staff box on a profile page
+function staffProfHTML(p,own){const mr=myRank(),pr=rankOf(p.role),mu=p.chat_muted_until&&Date.parse(p.chat_muted_until)>Date.now();
+ const until=mu?new Date(p.chat_muted_until).toLocaleString(undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+ if(own)return mr?'<section class="olc stf"><h2>🛡 Staff tools</h2><p class="mu" style="margin:0">'+(mr==2?"As a dev you can delete live-chat messages, chat-mute players and helpers, and give or remove roles from a player’s profile.":"As a helper you can delete live-chat messages and chat-mute players — from the chat (🗑 / ⛔) or from their profile.")+" Every action is logged.</p></section>":
+  mu?'<section class="olc stf"><p style="margin:0">⛔ You’re muted in chat until '+until+".</p></section>":"";
+ if(!mr)return"";
+ if(pr>=mr)return'<section class="olc stf"><p class="mu" style="margin:0">🛡 '+esc(p.username)+" is staff of your rank or higher.</p></section>";
+ const nm=esc(p.username);let h='<section class="olc stf"><h2>🛡 Staff tools</h2><p class="mu">'+(mu?"⛔ Muted in chat until <b>"+until+"</b>.":"Not muted.")+'</p><div class="stfb">'+
+  '<button class="sbtn" data-stf="mute">⛔ Chat-mute…</button>'+(mu?'<button class="sbtn" data-stf="unmute">✅ Unmute</button>':"")+"</div>";
+ if(mr==2)h+=p.kind=="guest"?'<p class="mu" style="margin:10px 0 0">Guests can’t get a role.</p>':
+  '<div class="stfb" style="margin-top:10px">'+(p.role!="helper"?'<button class="sbtn" data-stf="helper">Make helper</button>':"")+'<button class="sbtn" data-stf="dev">Make dev</button>'+(p.role?'<button class="sbtn" data-stf="none">Remove role</button>':"")+"</div>";
+ return h+"</section>"}
+document.addEventListener("click",e=>{const t=e.target;
+ const d=t.closest("[data-sdel]");if(d){e.stopPropagation();return staffDel(d.dataset.sdel)}
+ const m=t.closest("[data-smute]");if(m){e.stopPropagation();return staffMutePop(m.dataset.smute,m.dataset.sname)}
+ const s=t.closest("[data-stf]");if(s&&HIST.p){const k=s.dataset.stf,p=HIST.p;
+  if(k=="mute")staffMutePop(p.id,p.username);else if(k=="unmute")staffMute(p.id,0,p.username);else staffRole(p.id,k=="none"?null:k,p.username)}},true);
 
 applyTheme();render();show("home");
 </script></body></html>

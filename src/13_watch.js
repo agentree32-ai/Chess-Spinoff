@@ -12,8 +12,8 @@ async function spLoadList(){if(!ON.user||!ON.sb){spRender();return}SP.loading=tr
   .eq("status","active").neq("white_id",u).neq("black_id",u).order("updated_at",{ascending:false}).limit(30);
  SP.loading=false;SP.list=error?[]:data||[];SP.err=error?error.message:"";spPeople(SP.list.flatMap(x=>[x.white_id,x.black_id]));if(vw=="watch")spRender()}
 async function spPeople(ids){ids=[...new Set(ids.filter(x=>x&&!SP.ppl[x]))];if(!ids.length||!ON.sb)return;
- const{data}=await ON.sb.from("profiles").select("id,username,avatar,country,kind,player_stats(rating)").in("id",ids);
- (data||[]).forEach(p=>{const s=Array.isArray(p.player_stats)?p.player_stats[0]:p.player_stats;SP.ppl[p.id]={n:p.username,av:p.avatar,fl:p.country,k:p.kind,r:s?s.rating:null}});if(vw=="watch")spRender()}
+ const{data}=await ON.sb.from("profiles").select("id,username,avatar,country,kind,role,player_stats(rating)").in("id",ids);
+ (data||[]).forEach(p=>{const s=Array.isArray(p.player_stats)?p.player_stats[0]:p.player_stats;SP.ppl[p.id]={n:p.username,av:p.avatar,fl:p.country,k:p.kind,ro:p.role,r:s?s.rating:null}});if(vw=="watch")spRender()}
 async function spWatch(id){const{data,error}=await ON.sb.from("games").select("*").eq("id",id).maybeSingle();
  if(error||!data)return toast("That game isn’t available any more");
  if(spMe()&&(data.white_id==spMe()||data.black_id==spMe())){toast("That’s your own game — opening it in Online");return show("online")}
@@ -39,7 +39,7 @@ setInterval(()=>{if(vw=="watch"&&!SP.g&&ON.user&&!document.hidden)spLoadList()},
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SP.g&&vw=="watch")spResync()});
 function spName(c){const g=SP.g,id=c=="w"?g.white_id:g.black_id,p=SP.ppl[id];return{nm:(c=="w"?g.white_name:g.black_name)||(p&&p.n)||(c=="w"?"White":"Black"),p}}
 function spBar(c,X){const g=SP.g,{nm,p}=spName(c),r=g.rated?(c=="w"?g.white_rating:g.black_rating):p&&p.r;
- return avHTML(p?p.av:"🙂")+'<div class="pi"><div class="pn"><b>'+esc(nm)+"</b>"+(p&&p.k=="guest"?'<span class="rt">Guest</span>':r!=null?'<span class="rt">('+r+")</span>":"")+(p&&p.fl?flagHTML(p.fl):"")+'</div><div class="cp">'+capHTML(X,c,g.start_fen)+"</div></div>"+(g.time_base?'<span class="clk" id="spclk'+c+'"></span>':"")}
+ return avHTML(p?p.av:"🙂")+'<div class="pi"><div class="pn"><b>'+esc(nm)+"</b>"+roleBadge(p&&p.ro)+(p&&p.k=="guest"?'<span class="rt">Guest</span>':r!=null?'<span class="rt">('+r+")</span>":"")+(p&&p.fl?flagHTML(p.fl):"")+'</div><div class="cp">'+capHTML(X,c,g.start_fen)+"</div></div>"+(g.time_base?'<span class="clk" id="spclk'+c+'"></span>':"")}
 function spResult(g){if(g.status=="active")return(spTurn()=="w"?"White":"Black")+" to move"+(new Chess(g.fen).in_check()?" · check!":"");
  if(g.status=="aborted")return"Game aborted";return(g.result=="1-0"?"White won":g.result=="0-1"?"Black won":"Draw")+" "+(MP_REASON[g.reason]||"")}
 function spListHTML(){const hero='<div class="olh"><div class="olic">👀</div><div><h1>Watch live games</h1><p>Follow other players’ online games move by move. You can’t see their private chat, and your own games aren’t listed here.</p></div></div>';

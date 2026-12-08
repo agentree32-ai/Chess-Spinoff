@@ -10,7 +10,7 @@ function onEmit(ev){ON.subs.forEach(f=>{try{f(ev)}catch(e){console.error(e)}})}
 function onIsGuest(){return !!(ON.user&&(ON.user.is_anonymous||(ON.profile&&ON.profile.kind=="guest")))}
 function onName(){return ON.profile?ON.profile.username:""}
 async function onLoadProfile(){if(!ON.user){ON.profile=ON.stats=null;return}
- const{data,error}=await ON.sb.from("profiles").select("id,username,kind,avatar,country,bio,created_at,last_seen,player_stats(games,wins,losses,draws,rating,win_rate)").eq("id",ON.user.id).maybeSingle();
+ const{data,error}=await ON.sb.from("profiles").select("id,username,kind,avatar,country,bio,role,chat_muted_until,created_at,last_seen,player_stats(games,wins,losses,draws,rating,win_rate)").eq("id",ON.user.id).maybeSingle();
  if(error){ON.err=error.message;console.warn("MateIQ profile:",error.message);return}
  ON.err="";ON.profile=data;ON.stats=data?(Array.isArray(data.player_stats)?data.player_stats[0]:data.player_stats)||null:null}
 async function onAuthChanged(ev,session){ON.user=session?session.user:null;await onLoadProfile();ON.ready=true;onEmit(ev)}

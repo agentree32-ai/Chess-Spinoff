@@ -12,15 +12,15 @@ const soTime=t=>new Date(t).toLocaleTimeString(undefined,{hour:"2-digit",minute:
 function soStart(){soStop();if(!ON.user||!ON.sb)return;
  const p=ON.sb.channel("mateiq-online",{config:{presence:{key:ON.user.id}}});
  p.on("presence",{event:"sync"},()=>{SO.people=p.presenceState();soProfiles()}).subscribe(s=>{if(s=="SUBSCRIBED")soTrack(true)});SO.pres=p;
- const c=ON.sb.channel("mateiq-chat").on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},x=>soIncoming(x.new)).subscribe();SO.chat=c;
+ const c=ON.sb.channel("mateiq-chat").on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},x=>soIncoming(x.new)).on("postgres_changes",{event:"DELETE",schema:"public",table:"chat_messages"},x=>soRemoved(x.old&&x.old.id)).subscribe();SO.chat=c;
  soBtn()}
 function soStop(){[SO.pres,SO.chat].forEach(c=>{if(c)try{ON.sb.removeChannel(c)}catch(e){}});SO.pres=SO.chat=null;SO.people={};SO.lob=[];SO.lobLoaded=false;SO.game={};SO.unread=0;soNavBadge()}
 function soTrack(force){const g=typeof mpLive=="function"&&mpLive()?1:0;if(!SO.pres||(!force&&g===SO.live))return;SO.live=g;SO.pres.track({g,at:Date.now()})}
 setInterval(()=>soTrack(false),3000);
 async function soProfiles(){const ids=Object.keys(SO.people).filter(id=>/^[0-9a-f-]{36}$/i.test(id)&&!SO.prof[id]);
  if(ids.length){clearTimeout(SO.pT);await new Promise(r=>SO.pT=setTimeout(r,250));
-  const{data}=await ON.sb.from("profiles").select("id,username,avatar,country,kind,player_stats(rating)").in("id",ids.slice(0,200));
-  (data||[]).forEach(p=>{const s=Array.isArray(p.player_stats)?p.player_stats[0]:p.player_stats;SO.prof[p.id]={n:p.username,av:p.avatar,fl:p.country,k:p.kind,r:s?s.rating:null}})}
+  const{data}=await ON.sb.from("profiles").select("id,username,avatar,country,kind,role,player_stats(rating)").in("id",ids.slice(0,200));
+  (data||[]).forEach(p=>{const s=Array.isArray(p.player_stats)?p.player_stats[0]:p.player_stats;SO.prof[p.id]={n:p.username,av:p.avatar,fl:p.country,k:p.kind,ro:p.role,r:s?s.rating:null}})}
  soBtn();if(SO.open)soPeopleRender();if(vw=="chat")chatSide()}
 function soOnline(){return Object.keys(SO.people).filter(id=>SO.prof[id]).map(id=>Object.assign({id,g:(SO.people[id][0]||{}).g},SO.prof[id]))
  .sort((a,b)=>(a.id==ON.user.id?-1:b.id==ON.user.id?1:0)||(a.k=="guest")-(b.k=="guest")||(b.r||0)-(a.r||0))}
@@ -28,7 +28,7 @@ function soBtn(){const b=soEl("onlc"),c=soEl("chatbtn");if(!b)return;if(!ON.user
  b.innerHTML='<i class="sodot"></i><b>'+n+'</b><span class="sol">online</span>';b.title=n+" player"+(n==1?"":"s")+" online";
  if(c){c.hidden=false;c.classList.toggle("on",!!SO.chOpen);c.innerHTML='<span class="chi">💬</span><span class="sol">Chat</span>'+(SO.unread?'<em class="sounr">'+(SO.unread>9?"9+":SO.unread)+"</em>":"");
   c.title=SO.unread?SO.unread+" new message"+(SO.unread==1?"":"s")+" in the live chat":"Live chat"}}
-function soPeopleListHTML(L){return'<div class="soppl">'+(L.length?L.map(p=>'<div class="sop">'+avHTML(p.av)+'<div class="sopn"><span><button class="lnk hop" data-pu="'+p.id+'">'+esc(p.n)+"</button>"+(p.id==ON.user.id?' <span class="mu">(you)</span>':"")+(p.fl?" "+flagHTML(p.fl):"")+'</span><small>'+(p.k=="guest"?"Guest":p.r!=null?"Rating "+p.r:"")+"</small></div>"+
+function soPeopleListHTML(L){return'<div class="soppl">'+(L.length?L.map(p=>'<div class="sop">'+avHTML(p.av)+'<div class="sopn"><span><button class="lnk hop" data-pu="'+p.id+'">'+esc(p.n)+"</button>"+roleBadge(p.ro)+(p.id==ON.user.id?' <span class="mu">(you)</span>':"")+(p.fl?" "+flagHTML(p.fl):"")+'</span><small>'+(p.k=="guest"?"Guest":p.r!=null?"Rating "+p.r:"")+"</small></div>"+
   '<span class="sost'+(p.g?" ig":"")+'">'+(p.g?"♟ In a game":"● Online")+"</span>"+(SO.muted.includes(p.id)&&p.id!=ON.user.id?'<button class="sbtn" data-unmute="'+p.id+'" title="Show their chat messages again">Unmute</button>':"")+"</div>").join(""):'<p class="mu" style="padding:0 6px">Nobody else is online right now.</p>')+"</div>"}
 function soPeopleRender(){const L=soOnline();
  soEl("sopeople").innerHTML='<div class="sohd">'+L.length+" player"+(L.length==1?"":"s")+" online now</div>"+soPeopleListHTML(L)+
@@ -36,10 +36,10 @@ function soPeopleRender(){const L=soOnline();
 
 /* ---------- chat messages ---------- */
 async function soLoadLobby(){if(SO.lobLoaded||!ON.user)return;SO.lobLoaded=true;
- const{data,error}=await ON.sb.from("chat_messages").select("id,game_id,sender_id,sender_name,sender_kind,body,created_at").is("game_id",null).order("created_at",{ascending:false}).limit(80);
+ const{data,error}=await ON.sb.from("chat_messages").select("id,game_id,sender_id,sender_name,sender_kind,sender_role,body,created_at").is("game_id",null).order("created_at",{ascending:false}).limit(80);
  if(error){SO.lobLoaded=false;return}soMerge(SO.lob,(data||[]).reverse());soPaint("lobby")}
 async function soLoadGame(id){if(!ON.user||SO.game[id])return;SO.game[id]=[];
- const{data}=await ON.sb.from("chat_messages").select("id,game_id,sender_id,sender_name,sender_kind,body,created_at").eq("game_id",id).order("created_at",{ascending:true}).limit(200);
+ const{data}=await ON.sb.from("chat_messages").select("id,game_id,sender_id,sender_name,sender_kind,sender_role,body,created_at").eq("game_id",id).order("created_at",{ascending:true}).limit(200);
  soMerge(SO.game[id],data||[]);soPaint(id)}
 function soMerge(arr,rows){const have=new Set(arr.map(m=>m.id));rows.forEach(m=>{if(!have.has(m.id)){arr.push(m);have.add(m.id)}});arr.sort((a,b)=>a.id-b.id);if(arr.length>300)arr.splice(0,arr.length-300)}
 function soIncoming(m){if(!m||!m.id)return;const mine=ON.user&&m.sender_id==ON.user.id;
@@ -51,8 +51,8 @@ function soNavBadge(){const b=document.querySelector('#top nav [data-v="chat"]')
  if(!SO.unread){if(e)e.remove();return}if(!e){e=document.createElement("em");e.className="navb";b.appendChild(e)}e.textContent=SO.unread>9?"9+":SO.unread}
 function soMsgHTML(m){const me=ON.user&&m.sender_id==ON.user.id,mu=SO.muted.includes(m.sender_id)&&!me;
  if(mu)return'<div class="cm mu cmm"><small>Message from a muted player</small></div>';
- return'<div class="cm'+(me?" me":"")+'"><div class="cmh">'+(m.sender_id&&!me?'<button class="lnk hop" data-pu="'+m.sender_id+'">'+esc(m.sender_name)+"</button>":"<b>"+esc(me?"You":m.sender_name)+"</b>")+(m.sender_kind=="guest"?' <i class="cmg">guest</i>':"")+
-  '<small>'+soTime(m.created_at)+"</small>"+(!me&&m.sender_id?'<button class="cmx" data-mute="'+m.sender_id+'" title="Mute this player (only for you)">🔇</button>':"")+'</div><div class="cmb">'+(typeof gifUrl=="function"&&gifUrl(m.body)?gifImg(gifUrl(m.body)):esc(m.body))+"</div></div>"}
+ return'<div class="cm'+(me?" me":"")+'"><div class="cmh">'+(m.sender_id&&!me?'<button class="lnk hop" data-pu="'+m.sender_id+'">'+esc(m.sender_name)+"</button>":"<b>"+esc(me?"You":m.sender_name)+"</b>")+(m.sender_kind=="guest"?' <i class="cmg">guest</i>':"")+roleBadge(m.sender_role)+
+  '<small>'+soTime(m.created_at)+"</small>"+staffMsgTools(m)+(!me&&m.sender_id?'<button class="cmx" data-mute="'+m.sender_id+'" title="Mute this player (only for you)">🔇</button>':"")+'</div><div class="cmb">'+(typeof gifUrl=="function"&&gifUrl(m.body)?gifImg(gifUrl(m.body)):esc(m.body))+"</div></div>"}
 function soChatHTML(key,ph){const guestLobby=key=="lobby"&&onIsGuest();
  return'<div class="chat" data-chat="'+key+'"><div class="chl" aria-live="polite"></div>'+
   (guestLobby?'<div class="chno">Create an account to post in the live chat. <button class="lnk" style="margin:0" onclick="auLeaveGuest(\'register\')">Create account</button></div>':
@@ -62,8 +62,8 @@ function soPaint(key){const arr=key=="lobby"?SO.lob:SO.game[key]||[];
   l.innerHTML=arr.length?arr.map(soMsgHTML).join(""):'<p class="mu chempty">'+(key=="lobby"?"No messages yet — say hi to everyone online 👋":"Chat with your opponent here. Be nice! ♟")+"</p>";if(atEnd||!l.dataset.init){l.scrollTop=l.scrollHeight;l.dataset.init=1}})}
 async function soSend(form,gif){const box=form.closest(".chat"),key=box.dataset.chat,inp=form.querySelector("input"),err=box.querySelector(".cherr"),body=gif||inp.value.trim();if(!body)return;
  const btn=form.querySelector("button");btn.disabled=true;err.textContent="";
- const{data,error}=await ON.sb.from("chat_messages").insert({game_id:key=="lobby"?null:key,body}).select("id,game_id,sender_id,sender_name,sender_kind,body,created_at").single();btn.disabled=false;
- if(error){err.textContent=/too fast|Create an account|300|empty/i.test(error.message)?error.message:/row-level|permission/i.test(error.message)?"You can’t post here.":"Couldn’t send — check your connection.";return}
+ const{data,error}=await ON.sb.from("chat_messages").insert({game_id:key=="lobby"?null:key,body}).select("id,game_id,sender_id,sender_name,sender_kind,sender_role,body,created_at").single();btn.disabled=false;
+ if(error){err.textContent=/too fast|Create an account|300|empty|muted/i.test(error.message)?error.message:/row-level|permission/i.test(error.message)?"You can’t post here.":"Couldn’t send — check your connection.";return}
  if(!gif){inp.value="";inp.focus()}soIncoming(data)}
 document.addEventListener("submit",e=>{const f=e.target.closest(".chf");if(!f)return;e.preventDefault();soSend(f)});
 document.addEventListener("click",e=>{const t=e.target;
