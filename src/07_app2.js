@@ -21,7 +21,7 @@ function zPrep(p){if(p.g)return p;const N={p:"a pawn",n:"a knight",b:"a bishop",
  else{const c=new Chess(p.f),me=c.turn(),caps=[];for(const u of p.m){const r=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!r)break;if(r.captured&&r.color==me)caps.push(r.captured)}
   caps.sort((a,b)=>VAL[b]-VAL[a]);const w=caps.find(x=>VAL[x]<=p.gain+.5&&VAL[x]>=p.gain-1.5)||(p.gain>=8&&caps.includes("q")?"q":null);
   const win=w?"win "+N[w]:p.gain>=2?"win material (+"+p.gain+")":"win a pawn";if(w&&!p.t.includes("win"+w))p.t.push("win"+w);
-  const inC=new Chess(p.f).in_check();gl=inC?"You\u2019re in check: find the best defense, then "+win+" ("+pm+" moves)":"Find the best combination \u2014 "+win+" ("+pm+" moves)";ic=inC?"\u{1F6E1}":"⚔";if(inC&&!p.t.includes("defense"))p.t.push("defense")}
+  const inC=new Chess(p.f).in_check();gl=inC?"You\u2019re in check: find the best defense, then "+win+" ("+pm+(pm==1?" move)":" moves)")":"Find the best combination \u2014 "+win+" ("+pm+(pm==1?" move)":" moves)")";ic=inC?"\u{1F6E1}":"⚔";if(inC&&!p.t.includes("defense"))p.t.push("defense")}
  p.g=gl;p.gi=ic;return p}
 ZD.forEach((p,i)=>{p.i=i;zPrep(p)});
 const zGoalH=()=>Z.p?'<span class="pzgl"><i>'+Z.p.gi+"</i>"+Z.p.g+"</span>":"";
