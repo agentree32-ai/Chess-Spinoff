@@ -1,4 +1,4 @@
-const TL={winp:"Win a pawn",winn:"Win a knight",winb:"Win a bishop",winr:"Win a rook",winq:"Win the queen",defense:"Defense",mate:"Checkmate",mateIn1:"Mate in 1",mateIn2:"Mate in 2",mateIn3:"Mate in 3",mateIn4:"Mate in 4",material:"Win material",quiet:"Quiet move",promotion:"Promotion",opening:"Opening",middlegame:"Middlegame",endgame:"Endgame",fork:"Fork",pin:"Pin",skewer:"Skewer",discovered:"Discovered attack",sacrifice:"Sacrifice",backRank:"Back-rank mate",smothered:"Smothered mate",long:"3+ moves"};
+const TL={winp:"Win a pawn",winn:"Win a knight",winb:"Win a bishop",winr:"Win a rook",winq:"Win the queen",defense:"Defense",mate:"Checkmate",mateIn1:"Mate in 1",mateIn2:"Mate in 2",mateIn3:"Mate in 3",mateIn4:"Mate in 4",mateIn5:"Mate in 5",mateIn6:"Mate in 6",material:"Win material",quiet:"Quiet move",promotion:"Promotion",opening:"Opening",middlegame:"Middlegame",endgame:"Endgame",fork:"Fork",pin:"Pin",skewer:"Skewer",discovered:"Discovered attack",sacrifice:"Sacrifice",backRank:"Back-rank mate",smothered:"Smothered mate",long:"3+ moves"};
 /* tactical motif tagging (runs once in the background, cached) */
 let ZTAG={done:false,i:0,run:false,cbs:[]};
 function zTagApply(c){c.forEach((t,i)=>{if(ZD[i]&&t)t.split(",").forEach(x=>{if(x&&!ZD[i].t.includes(x))ZD[i].t.push(x)})})}
@@ -9,10 +9,10 @@ function zTagOne(p){const out=new Set();try{const c=new Chess(p.f),me=c.turn();p
    if(L.piece=="n"){let ok=true;for(let dr=-1;dr<=1;dr++)for(let df=-1;df<=1;df++){if(!dr&&!df)continue;const r2=ks[0]+dr,f2=ks[1]+df;if(r2<0||r2>7||f2<0||f2>7)continue;const y=B[r2][f2];if(!y||y.color!=kc)ok=false}if(ok)out.add("smothered")}}}}catch(e){}
  return[...out].join(",")}
 function zTagRun(cb){if(cb)ZTAG.cbs.push(cb);if(ZTAG.done){const c=ZTAG.cbs;ZTAG.cbs=[];c.forEach(f=>f());return}if(ZTAG.run)return;
- const C=lsGet("pzmot1",null);if(C&&C.length==ZD.length){zTagApply(C);ZTAG.done=true;return zTagRun()}
+ const C=lsGet("pzmot_"+ZDV,null);if(C&&C.length==ZD.length){zTagApply(C);ZTAG.done=true;return zTagRun()}
  ZTAG.run=true;const res=[];const step=()=>{const t0=performance.now();while(ZTAG.i<ZD.length&&performance.now()-t0<30){res[ZTAG.i]=zTagOne(ZD[ZTAG.i]);ZTAG.i++}
   if(typeof tacProgress=="function")tacProgress(ZTAG.i/ZD.length);
-  if(ZTAG.i<ZD.length)return setTimeout(step,0);zTagApply(res);lsSet("pzmot1",res);ZTAG.done=true;ZTAG.run=false;zTagRun()};setTimeout(step,0)}
+  if(ZTAG.i<ZD.length)return setTimeout(step,0);zTagApply(res);lsSet("pzmot_"+ZDV,res);try{localStorage.removeItem("pzmot1")}catch(e){}ZTAG.done=true;ZTAG.run=false;zTagRun()};setTimeout(step,0)}
 function zThreat(p){try{const c=new Chess(p.f);if(c.in_check())return"check";const f=p.f.split(" ");f[1]=f[1]=="w"?"b":"w";f[3]="-";const t=new Chess(f.join(" "));if(t.fen().split(" ")[0]!=f[0])return"";
  const ms=t.moves({verbose:true});if(ms.some(m=>m.san.indexOf("#")>=0))return"mate";
  for(const m of ms){if(!m.captured||m.captured=="p")continue;const v=VAL[m.captured]||0;if(v>(VAL[m.piece]||0))return"mat";t.move(m);const def=t.moves({verbose:true}).some(x=>x.to==m.to);t.undo();if(!def&&v>=3)return"mat"}}catch(e){}return""}
@@ -23,11 +23,13 @@ function zPrep(p){if(p.g)return p;const N={p:"a pawn",n:"a knight",b:"a bishop",
   const win=w?"win "+N[w]:p.gain>=2?"win material (+"+p.gain+")":"win a pawn";if(w&&!p.t.includes("win"+w))p.t.push("win"+w);
   const inC=new Chess(p.f).in_check();gl=inC?"You\u2019re in check: find the best defense, then "+win+" ("+pm+" moves)":"Find the best combination \u2014 "+win+" ("+pm+" moves)";ic=inC?"\u{1F6E1}":"⚔";if(inC&&!p.t.includes("defense"))p.t.push("defense")}
  p.g=gl;p.gi=ic;return p}
-ZD.forEach(zPrep);
+ZD.forEach((p,i)=>{p.i=i;zPrep(p)});
 const zGoalH=()=>Z.p?'<span class="pzgl"><i>'+Z.p.gi+"</i>"+Z.p.g+"</span>":"";
 
 let ZS={rating:1000,brate:1000,solved:0,failed:0,rush3:0,rush5:0,surv:0,dates:[],missed:[],pts:0,pp:false,diff:"std",bw:0,bl:0};
 try{Object.assign(ZS,JSON.parse(localStorage.getItem("pzs")||"{}"))}catch(e){}
+// a new puzzle set: saved positions in the old set (current puzzle, missed list) no longer apply
+if(ZS.zdv!=ZDV){ZS.zdv=ZDV;ZS.cur=null;ZS.ccur=null;ZS.missed=[];try{localStorage.setItem("pzs",JSON.stringify(ZS))}catch(e){}}
 const zsave=()=>{try{localStorage.setItem("pzs",JSON.stringify(ZS))}catch(e){}};
 const Z={mode:"rated",sub:"3",state:"idle",p:null,pg:null,hist:[],th:[],mn:400,mx:2400,onlyMiss:false,fb:"",opp:null,tl:0,tm:null,score:0,strikes:0,hearts:5,hn:0,ht:null,sel:null,leg:[],last:null,badge:null,anim:null,done:false,lock:false,failed:false,dOff:0,inited:false,tok:0,noStreak:false,res:null,q:[],qi:0};
 const WLD=["Pawn Plains","Knight Forest","Bishop Bay","Rook Ridge","Queen Peak","King Citadel"],RUSHM=["rush","survival","battle","streak"];
